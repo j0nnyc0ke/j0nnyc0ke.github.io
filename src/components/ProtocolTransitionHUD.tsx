@@ -50,7 +50,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
     }
   }, [phase, secondsRemaining]);
 
-  // Real animated CRT static snow & horizontal glitch scan bars during 'static_burst'
+  // Real animated CRT static snow, V-sync frame jumps, horizontal slice tears & RGB glitch blocks during 'static_burst'
   useEffect(() => {
     if (phase !== 'static_burst') return;
     const canvas = staticCanvasRef.current;
@@ -67,34 +67,104 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
 
     let rafId = 0;
     let tickCount = 0;
+    let vSyncOffset = -14;
 
     const renderStatic = () => {
       tickCount += 1;
-      // Fast monochrome/crimson analog static grain
-      for (let i = 0; i < data.length; i += 4) {
-        const v = Math.random() * 255;
-        const crimsonSpike = Math.random() > 0.965;
-        data[i] = crimsonSpike ? 239 : v;
-        data[i + 1] = crimsonSpike ? 35 : v * 0.96;
-        data[i + 2] = crimsonSpike ? 48 : v * 0.98;
-        data[i + 3] = 245;
-      }
-      ctx.putImageData(imgData, 0, 0);
 
-      // Horizontal VHS/CRT tracking tear bands
-      const tearCount = reducedMotion ? 1 : 4;
-      for (let t = 0; t < tearCount; t++) {
-        const y = Math.floor(((tickCount * 11 + t * 47) % h));
-        const bandH = 3 + Math.floor(Math.random() * 10);
+      if (reducedMotion) {
+        for (let i = 0; i < data.length; i += 4) {
+          const v = 50 + Math.random() * 190;
+          data[i] = v;
+          data[i + 1] = v * 0.94;
+          data[i + 2] = v * 0.96;
+          data[i + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        rafId = requestAnimationFrame(renderStatic);
+        return;
+      }
+
+      // Sudden vertical V-sync roll jump + brief exposure flash / dropout frames
+      if (tickCount === 1 || Math.random() > 0.55) {
+        vSyncOffset = Math.floor((Math.random() - 0.5) * 64);
+      } else {
+        vSyncOffset = Math.round(vSyncOffset * 0.5);
+      }
+      const isDarkDropout = tickCount > 1 && Math.random() > 0.91;
+      const isWhiteSurge = !isDarkDropout && (tickCount === 1 || Math.random() > 0.78);
+
+      // High-contrast analog snow + crimson/cyan RGB interference flecks
+      for (let y = 0; y < h; y++) {
+        const rowJitter = Math.random() > 0.78 ? (Math.random() - 0.5) * 120 : 0;
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const baseNoise = 45 + Math.random() * 210;
+          const v = isDarkDropout
+            ? baseNoise * 0.42
+            : isWhiteSurge
+            ? Math.min(255, baseNoise * 1.35 + 45)
+            : Math.max(20, Math.min(255, baseNoise + rowJitter));
+          const spikeRoll = Math.random();
+          if (spikeRoll > 0.955) {
+            data[i] = 255;
+            data[i + 1] = 36;
+            data[i + 2] = 48;
+          } else if (spikeRoll < 0.03) {
+            data[i] = 42;
+            data[i + 1] = 235;
+            data[i + 2] = 255;
+          } else {
+            data[i] = v;
+            data[i + 1] = v * 0.94;
+            data[i + 2] = v * 0.97;
+          }
+          data[i + 3] = 255;
+        }
+      }
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, w, h);
+      ctx.putImageData(imgData, 0, Math.max(-22, Math.min(22, vSyncOffset)));
+
+      // Thick dark V-SYNC blanking roll bar snapping vertically across screen
+      const syncY = ((tickCount * 33 + Math.floor(Math.random() * 28)) % (h + 24)) - 12;
+      const syncH = 8 + Math.floor(Math.random() * 18);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+      ctx.fillRect(0, syncY, w, syncH);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.fillRect(0, syncY + syncH - 2, w, 2);
+
+      // Horizontal slice displacement tears (shears real chunks of static sharply left/right)
+      const sliceTears = 8 + Math.floor(Math.random() * 7);
+      for (let s = 0; s < sliceTears; s++) {
+        const sy = Math.floor(Math.random() * (h - 16));
+        const sh = 3 + Math.floor(Math.random() * 15);
+        const shiftX = Math.floor((Math.random() - 0.5) * 72);
+        ctx.drawImage(canvas, 0, sy, w, sh, shiftX, sy, w, sh);
+      }
+
+      // Chromatic RGB tear bands & glitch corruption blocks
+      const barCount = 6 + Math.floor(Math.random() * 6);
+      for (let t = 0; t < barCount; t++) {
+        const y = Math.floor(Math.random() * h);
+        const bandH = 2 + Math.floor(Math.random() * 10);
+        const rx = Math.random() > 0.4 ? Math.floor(Math.random() * w * 0.42) : 0;
+        const rw = Math.max(54, w - rx - Math.floor(Math.random() * 48));
+        const mode = t % 3;
         ctx.fillStyle =
-          t % 2 === 0 ? 'rgba(220, 38, 38, 0.35)' : 'rgba(255, 255, 255, 0.45)';
-        ctx.fillRect(0, y, w, bandH);
+          mode === 0
+            ? 'rgba(239, 35, 60, 0.68)'
+            : mode === 1
+            ? 'rgba(255, 255, 255, 0.78)'
+            : 'rgba(34, 211, 238, 0.48)';
+        ctx.fillRect(rx, y, rw, bandH);
       }
 
       rafId = requestAnimationFrame(renderStatic);
     };
 
-    rafId = requestAnimationFrame(renderStatic);
+    // Draw frame 0 immediately so there is zero blank dark gap before the first animation frame
+    renderStatic();
     return () => cancelAnimationFrame(rafId);
   }, [phase, reducedMotion]);
 
@@ -303,20 +373,29 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
         />
       )}
 
-      {/* 3. FULL-SCREEN CRT STATIC TRANSITION INTO JIGSAW PROTOCOL */}
+      {/* 3. FULL-SCREEN JUMPY GLITCHY CRT STATIC TRANSITION INTO JIGSAW PROTOCOL */}
       {phase === 'static_burst' && (
         <div
-          className="fixed inset-0 z-[100] pointer-events-auto bg-black overflow-hidden animate-in fade-in duration-150"
+          className="fixed inset-0 z-[100] pointer-events-auto bg-black overflow-hidden"
           aria-hidden="true"
         >
-          <canvas
-            ref={staticCanvasRef}
-            className="w-full h-full object-cover opacity-95"
-            style={{ imageRendering: 'pixelated' }}
-          />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.75)_100%)]" />
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <div className="px-4 py-2 rounded-lg bg-black/85 border border-red-600/80 text-red-400 font-mono text-xs sm:text-sm font-bold tracking-widest uppercase shadow-2xl">
+          <div className={`w-full h-full relative ${reducedMotion ? '' : 'crt-burst-jump'}`}>
+            <canvas
+              ref={staticCanvasRef}
+              className="w-full h-full object-cover opacity-100 scale-[1.06]"
+              style={{ imageRendering: 'pixelated' }}
+            />
+            {/* Crisp CRT scanline grille & edge vignette */}
+            <div className="absolute inset-0 pointer-events-none opacity-30 bg-[linear-gradient(to_bottom,transparent_50%,rgba(0,0,0,0.65)_51%)] bg-[length:100%_4px]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(0,0,0,0.48)_100%)]" />
+          </div>
+
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+            <div
+              className={`px-5 py-2.5 rounded-lg bg-black/90 border-2 border-red-500 text-red-400 font-mono text-xs sm:text-sm font-bold tracking-widest uppercase shadow-[0_0_40px_rgba(220,38,38,0.65)] ${
+                reducedMotion ? '' : 'signal-text-glitch'
+              }`}
+            >
               SIGNAL HIJACKED // ENGAGING JIGSAW PROTOCOL...
             </div>
           </div>

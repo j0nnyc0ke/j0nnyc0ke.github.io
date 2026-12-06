@@ -329,18 +329,33 @@ export default function App() {
       soundEngine.playSawTapeHiss();
       soundEngine.playSawClank();
     }
+    const glitchHit1 = window.setTimeout(() => {
+      if (!soundEngine.getMuted()) {
+        soundEngine.playSawBuzz();
+      }
+    }, 260);
+
+    const glitchHit2 = window.setTimeout(() => {
+      if (!soundEngine.getMuted()) {
+        soundEngine.playSawClank();
+        soundEngine.playSawTapeHiss();
+      }
+    }, 540);
+
     const swapTimer = window.setTimeout(() => {
       setEntrySiteMode('jigsaw_arcade');
       setGatekeeperDismissed(false);
       setShowGatekeeperModal(true);
       window.scrollTo({ top: 0, behavior: 'auto' });
-    }, 620);
+    }, 780);
 
     const finishTimer = window.setTimeout(() => {
       setTransitionPhase('complete');
-    }, 1250);
+    }, 1450);
 
     return () => {
+      window.clearTimeout(glitchHit1);
+      window.clearTimeout(glitchHit2);
       window.clearTimeout(swapTimer);
       window.clearTimeout(finishTimer);
     };
@@ -355,34 +370,18 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (entrySiteMode === 'luxury_cv') {
-    return (
-      <>
+  return (
+    <>
+      {entrySiteMode === 'luxury_cv' ? (
         <LuxuryWhiteCVPortfolio
           onRegisterClick={handleWhitePortfolioClick}
           onPortalEnter={handleUnlockEntryAudio}
           reducedMotion={settings.reducedMotion}
         />
-        <ProtocolTransitionHUD
-          phase={transitionPhase}
-          secondsRemaining={countdownSeconds}
-          parodyMessageIndex={parodyMessageIndex}
-          onDismissParodyFlash={() => setTransitionPhase('countdown')}
-          onSkipToStaticNow={() => {
-            handleUnlockEntryAudio();
-            setCountdownSeconds(0);
-            setTransitionPhase('static_burst');
-          }}
-          reducedMotion={settings.reducedMotion}
-        />
-      </>
-    );
-  }
-
-  return (
-    <div
-      className={`min-h-screen text-[#f5f5f3] font-sans-clean antialiased flex flex-col selection:bg-[#ff4d00]/30 selection:text-white relative overflow-x-clip ${
-        settings.highContrast ? 'bg-black' : 'bg-[#070709]'
+      ) : (
+        <div
+          className={`min-h-screen text-[#f5f5f3] font-sans-clean antialiased flex flex-col selection:bg-[#ff4d00]/30 selection:text-white relative overflow-x-clip ${
+            settings.highContrast ? 'bg-black' : 'bg-[#070709]'
       }`}
     >
       {/* Top Scroll Progress Hairline */}
@@ -1432,14 +1431,22 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* Static Burst Transition Overlay (finishes fading out over the Jigsaw Protocol Chamber) */}
+        </div>
+      )}
+
+      {/* Persistent CRT Static Burst Transition Overlay (continuous across light-to-Jigsaw swap) */}
       <ProtocolTransitionHUD
         phase={transitionPhase}
         secondsRemaining={countdownSeconds}
         parodyMessageIndex={parodyMessageIndex}
         onDismissParodyFlash={() => setTransitionPhase('countdown')}
+        onSkipToStaticNow={() => {
+          handleUnlockEntryAudio();
+          setCountdownSeconds(0);
+          setTransitionPhase('static_burst');
+        }}
         reducedMotion={settings.reducedMotion}
       />
-    </div>
+    </>
   );
 }

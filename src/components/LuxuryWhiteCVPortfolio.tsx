@@ -1619,6 +1619,19 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     <span>Download 4-Page PDF CV</span>
                   </a>
 
+                  <a
+                    href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
+                    download="Jonny_Coke_Portfolio_2026.pdf"
+                    onClick={() => {
+                      ensureEntryAudio();
+                      soundEngine.playClick();
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ff4d00] hover:bg-[#0a0a0b] text-white text-xs font-semibold transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Print-Ready Portfolio PDF</span>
+                  </a>
+
                   <button
                     type="button"
                     onClick={() => handleCopy('email', 'info@jonnycoke.com')}
@@ -1959,6 +1972,14 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Original CV PDF</span>
+            </a>
+            <a
+              href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
+              download="Jonny_Coke_Portfolio_2026.pdf"
+              className="text-[#0a0a0b] hover:text-[#ff4d00] font-semibold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Print Portfolio PDF (2026)</span>
             </a>
             <a
               href="https://heartneuro.love"

@@ -410,6 +410,15 @@ export const PortfolioViewer: React.FC<Props> = ({
               <BookOpen className="w-3.5 h-3.5" />
               <span>Master Folio (33 Pages)</span>
             </button>
+            <a
+              id="portfolio-header-print-pdf-btn"
+              href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
+              download="Jonny_Coke_Portfolio_2026.pdf"
+              className="py-2.5 px-4 rounded-full bg-white/[0.04] hover:bg-[#ff4d00] border border-white/10 hover:border-[#ff4d00] text-zinc-100 hover:text-white font-semibold text-xs transition flex items-center gap-1.5"
+            >
+              <FileDown className="w-3.5 h-3.5 text-[#ff4d00] group-hover:text-white" />
+              <span>Print Portfolio PDF</span>
+            </a>
             <button
               id="portfolio-header-3d-btn"
               type="button"
@@ -1260,6 +1269,14 @@ export const PortfolioViewer: React.FC<Props> = ({
               </div>
 
               <div className="flex items-center gap-2">
+                <a
+                  href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
+                  download="Jonny_Coke_Portfolio_2026.pdf"
+                  className="hidden sm:inline-flex items-center gap-1.5 bg-[#ff4d00] hover:bg-white text-white hover:text-[#0a0a0b] text-xs font-semibold rounded-full px-3.5 py-1.5 transition"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Download 2026 Print PDF</span>
+                </a>
                 <select
                   value={currentPdfPage}
                   onChange={e => setCurrentPdfPage(Number(e.target.value))}

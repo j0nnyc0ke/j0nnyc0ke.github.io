@@ -286,13 +286,13 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
 
           <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
             <a
-              href="./portfolio/JCokePortfolio181219.pdf"
+              href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 sm:flex-none px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-white text-xs font-semibold border border-white/15 flex items-center justify-center gap-1.5 transition"
             >
               <Eye className="w-3.5 h-3.5 text-[#ff4d00]" />
-              Open Original PDF
+              Print-Ready Portfolio PDF
             </a>
             <button
               type="button"

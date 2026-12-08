@@ -1,3 +1,17 @@
+import mockupHeartNeuro from '../assets/images/mockup_heartneuro_ux.jpg';
+import mockupDieteticsAR from '../assets/images/mockup_dietetics_ar_bda_1796769001912.jpg';
+import mockupCommonwealth from '../assets/images/mockup_commonwealth_nomore_1796769002285.jpg';
+import mockupTflAccess from '../assets/images/mockup_tfl_accessible_ux_1796769001984.jpg';
+import mockupGeoscientistPPA from '../assets/images/mockup_geoscientist_ppa_ux.jpg';
+
+export const LEAD_MOCKUP_IMAGES = {
+  heartneuro: mockupHeartNeuro,
+  dieteticsToday: mockupDieteticsAR,
+  commonwealth: mockupCommonwealth,
+  tfl: mockupTflAccess,
+  geoscientist: mockupGeoscientistPPA,
+};
+
 export interface PortfolioArtworkPiece {
   id: string;
   title: string;
@@ -10,6 +24,13 @@ export interface PortfolioArtworkPiece {
   specs?: string[];
 }
 
+export interface LeadUxCaseStudy {
+  roleScope: string;
+  challenge: string;
+  uxApproach: string;
+  outcome: string;
+}
+
 export interface PortfolioProject {
   id: string;
   title: string;
@@ -17,6 +38,9 @@ export interface PortfolioProject {
   category: string;
   unlockScore: number;
   harmonicTier: number;
+  isLeadShowcase?: boolean;
+  mockupImage?: string;
+  leadCaseStudy?: LeadUxCaseStudy;
   subtitle: string;
   summary: string;
   keyHighlights: string[];
@@ -80,13 +104,14 @@ export const AUTHENTIC_JONNYCOKE_IMAGES: AuthenticSubpageImage[] = [
     description: 'High-impact public health campaign dispelling shisha smoke toxicity myths ("The Fact, Shisha as addictive and toxic as cigarettes - Shisha smoked for 45 minutes = 100 cigarettes worth of smoke") for 330,000+ residents in London Borough of Brent.',
   },
   {
-    id: 'msn-racing-campaign',
-    title: 'Motorsport Network Autosport & F1 Campaign',
-    sourcePage: 'Autosport Father’s Day National Press Campaign (msn-3.png)',
-    sourceUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-    imageUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-    category: 'Sports Marketing & Conversion',
-    description: 'Autosport Father’s Day national direct-response campaign ("Try 6 Issues of Autosport for £6") with Brabham BT52 Haynes manual incentive.',
+    id: 'tfl-onroute-25',
+    title: 'Transport for London · On Route (Issue 25)',
+    sourcePage: 'TfL Taxi & Private Hire Official Accessible Publication',
+    sourceUrl: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
+    imageUrl: './assets/tfl/onroute_25_cover.png',
+    pdfUrl: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
+    category: 'Public Transit & Accessible Documents',
+    description: 'Sole lead design & WCAG semantic accessibility architecture for Issue 25 of TfL On Route ("A greener London: The road to zero emissions"), paired with Metro commuter spreads.',
   },
   {
     id: 'drivewise-fleet-identity',
@@ -269,13 +294,13 @@ export const AUTHENTIC_JONNYCOKE_IMAGES: AuthenticSubpageImage[] = [
     description: 'Targeted recruitment display campaign and career portal banners designed for Geoscientist Jobs, connecting energy, academic, and seismic institutions with earth science fellows.',
   },
   {
-    id: 'motorsport-network-mpu-showcase',
-    title: 'Motorsport Network: Autosport Digital Campaign & F1 Adverts Suite',
-    sourcePage: 'Motorsport Network / Autosport',
-    sourceUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-4.png',
-    imageUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-4.png',
-    category: 'High-Velocity Sports Marketing & Digital Ads',
-    description: 'High-conversion digital ad units, animated advertising banners, and MPUs engineered for global motorsport and Formula 1 audiences.',
+    id: 'commonwealth-says-no-more-showcase',
+    title: 'Commonwealth Secretariat: Commonwealth Says NO MORE & Blue Charter',
+    sourcePage: 'Commonwealth Secretariat · Marlborough House, London',
+    sourceUrl: 'https://thecommonwealth.org/our-work/commonwealth-says-no-more',
+    imageUrl: './assets/commonwealth/cw_says_no_more_hero.png',
+    category: 'Diplomacy & Global Public Service',
+    description: 'Global advocacy campaign assets across 56 member nations alongside Royal Family assemblies and 45% open-rate responsive Blue Charter newsletters.',
   },
   {
     id: 'nsfw-vault-showcase',
@@ -382,12 +407,12 @@ export const AUTHENTIC_JONNYCOKE_IMAGES: AuthenticSubpageImage[] = [
   },
   {
     id: 'heartneuro-venues-safety',
-    title: 'HeartNeuro: Quiet Venues & Safety Beacon Architecture',
+    title: 'HeartNeuro: Sensory-Conscious Web & Mobile Brand Architecture',
     sourcePage: 'HeartNeuro (https://heartneuro.love)',
     sourceUrl: 'https://heartneuro.love',
-    imageUrl: './assets/heartneuro/screenshot-venues.jpg',
-    category: 'Civic Safety & Sensory Venue Certification',
-    description: 'Sensory-certified quiet date venue index and live GPS safety beacon system with Regional NHS Crisis Hub integration and sensory pacing communication badges.',
+    imageUrl: './assets/heartneuro/screenshot-wide.jpg',
+    category: 'Sensory-Conscious UI Architecture & Responsive Product',
+    description: 'Authentic wide web presentation and 8-vector compatibility experience engineered for autistic, ADHD, and neurodivergent singles with WCAG 2.2 AAA calm contrast.',
   },
 ];
 
@@ -552,25 +577,249 @@ export const MASTER_PORTFOLIO_PAGES = Array.from({ length: 33 }, (_, i) => {
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
+    id: 'heartneuro',
+    title: 'HeartNeuro',
+    organisation: 'HeartNeuro (HeartNeuro.love)',
+    timeframe: 'Jun 2026 – Present',
+    category: 'Sensory-Conscious Product Architecture',
+    unlockScore: 55,
+    harmonicTier: 1,
+    isLeadShowcase: true,
+    mockupImage: mockupHeartNeuro,
+    leadCaseStudy: {
+      roleScope: 'Sole Creator · Lead UI/UX Product Designer & Frontend Architect',
+      challenge:
+        'Mainstream dating interfaces trigger swipe fatigue, sensory overstimulation, and Rejection Sensitive Dysphoria (RSD) in Autistic, ADHD, and neurodivergent adults.',
+      uxApproach:
+        'Architected an 8-vector compatibility matrix pairing users across sensory tolerances (decibel, light, touch, crowd thresholds) with WCAG 2.2 AAA calm-contrast screens, explicit pacing badges ("Low Battery Mode"), and quiet venue mapping.',
+      outcome:
+        'Delivered a calm, predictable mobile & responsive web experience eliminating dark-pattern engagement traps while integrating code-enforced 60-minute date timers and live safety check-ins.',
+    },
+    subtitle: 'Lead UX Case Study · AI 8-Vector Sensory-Conscious Dating Platform',
+    summary:
+      'Solely architecting and designing HeartNeuro (HeartNeuro.love), a sensory-friendly dating platform built for Autistic, ADHD, AuDHD, and neurodivergent singles. Replaces high-anxiety swipe loops with bidirectional 8-vector matching, verified quiet partner venues, live safety beacons, and asynchronous communication badges.',
+    keyHighlights: [
+      'Sensory-safe UI system engineered for WCAG 2.2 AAA visual clarity, gentle luminance ratios, and vestibular-safe motion.',
+      'Interactive 8-vector matching controls across acoustics, lighting, crowd density, dietary textures, and neuro-type.',
+      'Explicit communication pacing badges ("Detailed Discussions", "Quiet Companionship", "Low Battery Mode").',
+      'Live GPS safety beacon integration and curated low-sensory coffee & quiet venue index.',
+    ],
+    externalUrl: 'https://heartneuro.love',
+    tags: ['HeartNeuro', 'Lead Product UX', 'Mobile UI/UX', 'WCAG 2.2 AAA', '8-Vector AI', 'Neurodiversity'],
+    color: '#672288',
+    accentColor: '#c084fc',
+    featuredQuote:
+      'Social applications often rely on high-friction gamification. HeartNeuro establishes psychological safety through calm, transparent interaction patterns.',
+    metrics: [
+      { label: 'Live Platform', value: 'HeartNeuro.love' },
+      { label: 'Matching Logic', value: '8-Vector Sensory AI' },
+      { label: 'Accessibility', value: 'WCAG 2.2 AAA' },
+    ],
+    coverImage: mockupHeartNeuro,
+    artworkPieces: [
+      {
+        id: 'hn-studio-mockup',
+        title: 'HeartNeuro Mobile UI Studio Case Study Mockup',
+        filename: 'mockup_heartneuro_ux.jpg',
+        category: 'Lead UI/UX Product Case Study Presentation',
+        dimensions: 'Responsive Mobile System • Sensory Sliders & Quiet Venues',
+        description:
+          'Studio presentation of HeartNeuro profile & sensory threshold filtering sliders alongside quiet certified date spot badges.',
+        previewUrl: mockupHeartNeuro,
+        specs: ['Sensory Comfort Threshold Sliders', 'Low-Stress Calm Colour System', 'Quiet Venue Location Cards'],
+      },
+      {
+        id: 'hn-discover',
+        title: 'HeartNeuro: Low-Pressure Profile & Discover Card',
+        filename: 'screenshot-discover.jpg',
+        category: 'Sensory UI / UX Mobile Architecture',
+        dimensions: '768×1376 Mobile High-DPI Screen',
+        description:
+          'Low-pressure dating profile interface designed with sensory comfort levels, special interest matching, unmasked compatibility indicators, and calm contrast.',
+        previewUrl: './assets/heartneuro/screenshot-discover.jpg',
+        specs: ['Bidirectional Sensory Compatibility', 'Calm Palette', 'Unmasked Personality Prompts'],
+      },
+      {
+        id: 'hn-wide',
+        title: 'HeartNeuro: Wide Responsive Landing & Profile Experience',
+        filename: 'screenshot-wide.jpg',
+        category: 'Cross-Device UI Architecture',
+        dimensions: '1376×768 Wide Desktop Interface',
+        description:
+          'Official HeartNeuro web presentation pairing deep violet sensory aesthetics with unmasked personality tags and calm hierarchy.',
+        previewUrl: './assets/heartneuro/screenshot-wide.jpg',
+        specs: ['Fluid CSS Grid Architecture', 'WCAG 2.2 AAA Contrast Consistency', 'Sensory Needs Tags'],
+      },
+      {
+        id: 'hn-og',
+        title: 'HeartNeuro: Official Brand Emblem & Social Key Visual',
+        filename: 'og-image.jpg',
+        category: 'Brand Identity & Vector Iconography',
+        dimensions: 'Official OpenGraph Platform Banner',
+        description:
+          'Neural heart geometric brand identity and signature sensory-first positioning visual from heartneuro.love.',
+        previewUrl: './assets/heartneuro/og-image.jpg',
+        specs: ['Neural Synapse Heart Emblem', 'WCAG Calm Violet & Gold Palette', 'Cross-Platform Identity'],
+      },
+      {
+        id: 'hn-brand-icon',
+        title: 'HeartNeuro: Official App Icon Master',
+        filename: 'app-icon.jpg',
+        category: 'App Iconography',
+        dimensions: '1024×1024 Master App Icon',
+        description:
+          'Golden neural filigree heart mark crafted for dark-mode OS home screens and PWA installation.',
+        previewUrl: './assets/heartneuro/app-icon.jpg',
+        specs: ['1024×1024 Master Icon', 'Golden Neural Geometry', 'Deep Violet Calm Theme'],
+      },
+    ],
+  },
+  {
+    id: 'dietetics-today',
+    title: 'Dietetics Today · BDA & One Blue Dot',
+    organisation: 'British Dietetic Association (BDA) / Century One',
+    timeframe: '2018 – 2019',
+    category: 'Augmented Reality & Healthcare UX',
+    unlockScore: 144,
+    harmonicTier: 2,
+    isLeadShowcase: true,
+    mockupImage: mockupDieteticsAR,
+    leadCaseStudy: {
+      roleScope: 'Lead Editorial UX Designer & AR Experience Pioneer',
+      challenge:
+        'Transform dense clinical nutrition research and the BDA’s flagship "One Blue Dot" sustainable diets toolkit into an intuitive print-to-digital experience for UK dietitians and trade union members.',
+      uxApproach:
+        'Engineered scannable optical AR triggers directly into modular print typography grids—allowing a member’s smartphone or tablet to launch interactive 3D food-system overlays, motion explainers, and structured digital infographics.',
+      outcome:
+        'Delivered the UK membership and trade union publishing sector’s FIRST-EVER Augmented Reality magazine, paired with lasting visual systems for BDA’s landmark One Blue Dot environmentally sustainable diet resource.',
+    },
+    subtitle: 'UK Sector-First AR Membership Magazine & BDA One Blue Dot Sustainability UX',
+    summary:
+      'Lead design and interactive AR engineering for Dietetics Today and the British Dietetic Association (BDA), including alignment with the BDA One Blue Dot Sustainable Diets toolkit. Created the first-ever Augmented Reality edition in the UK membership and trade union publishing sector—bridging tactile print with interactive digital overlays.',
+    keyHighlights: [
+      'Pioneered the UK membership & trade union sector’s first-ever Augmented Reality (AR) print magazine.',
+      'Structured visual storytelling and data clarity for clinical sustainability initiatives including BDA One Blue Dot.',
+      'Embedded optical recognition targets seamlessly inside accessible editorial grids without clutter.',
+      'Supported audience expansion across BDA member print, digital tablet, and video explainer channels.',
+    ],
+    externalUrl: 'https://www.bda.uk.com/resource-report/one-blue-dot.html',
+    videoUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
+    sampleUrl: 'https://www.bda.uk.com/resource-report/one-blue-dot.html',
+    additionalUrls: [
+      {
+        label: 'BDA One Blue Dot Report',
+        url: 'https://www.bda.uk.com/resource-report/one-blue-dot.html',
+      },
+      {
+        label: 'AR Cover Live Demo (YouTube)',
+        url: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
+      },
+    ],
+    tags: ['Dietetics Today', 'One Blue Dot', 'BDA', 'First Sector AR', 'Information Design'],
+    color: '#16a34a',
+    accentColor: '#4ade80',
+    featuredQuote:
+      'Complex clinical nutrition and planetary sustainability science demand visual warmth paired with razor-sharp information hierarchy.',
+    metrics: [
+      { label: 'Milestone', value: '1st in UK Sector' },
+      { label: 'Initiative', value: 'BDA One Blue Dot' },
+      { label: 'Medium', value: 'Print + Blippar AR' },
+    ],
+    coverImage: mockupDieteticsAR,
+    artworkPieces: [
+      {
+        id: 'dt-studio-mockup',
+        title: 'Dietetics Today & BDA One Blue Dot Interactive AR Mockup',
+        filename: 'mockup_dietetics_ar_bda.jpg',
+        category: 'AR Print-to-Digital UX Case Study',
+        dimensions: 'Print Magazine + Tablet AR Layer Studio Presentation',
+        description:
+          'Studio presentation illustrating optical trigger integration uniting BDA sustainable food-system print diagrams with real-time tablet AR data layers.',
+        previewUrl: mockupDieteticsAR,
+        specs: ['First AR Trade Union Magazine', 'One Blue Dot Sustainability Clarity', 'Cross-Media Information UX'],
+      },
+      {
+        id: 'dt-cover-1',
+        title: 'Dietetics Today AR Cover — British Dietetic Association',
+        filename: 'FWwvsqd4Gcg (YouTube AR Demo)',
+        category: 'AR Magazine Cover & Motion',
+        dimensions: 'A4 Magazine Cover • Live AR Video Demonstration',
+        description:
+          'Flagship interactive cover for the British Dietetic Association (BDA), activating scannable augmented reality video and 3D overlays.',
+        previewUrl: './portfolio/pages/page_02.png',
+        videoUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
+        specs: ['Official BDA Journal', 'Interactive AR Marker Grid', 'Prepress CMYK 300 DPI'],
+      },
+      {
+        id: 'dt-bda-web',
+        title: 'BDA One Blue Dot — Sustainable Diets Official Portal',
+        filename: 'bda_one_blue_dot_web.png',
+        category: 'BDA Digital Sustainability Companion',
+        dimensions: 'Desktop Responsive Web Experience',
+        description:
+          'Official British Dietetic Association One Blue Dot environmental nutrition policy resource, bridged from Dietetics Today via optical AR scanning.',
+        previewUrl: './assets/bda/bda_one_blue_dot_web.png',
+        specs: ['Live BDA Resource Portal', 'Print-to-Web Funnel', 'Evidence-Based UX Architecture'],
+      },
+      {
+        id: 'dt-one-blue-dot-cover',
+        title: 'Dietetics Today AR Companion Interactive Trigger Frame',
+        filename: 'dtcover1-ar-thumb.png',
+        category: 'AR Print Cover & Blippar Marker',
+        dimensions: 'Print Cover + Scannable AR Overlay Frame',
+        description:
+          'Optical cover visual paired with Blippar AR recognition points for direct smartphone video and toolkit activation.',
+        previewUrl: './videos/dtcover1-ar-thumb.png',
+        videoUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
+        specs: ['Blippar Marker Contrast', 'Instant Camera Lock-On', 'YouTube Shorts AR Walkthrough'],
+      },
+      {
+        id: 'dt-spread-1',
+        title: 'Dietetics Today Clinical & CPD Feature Spread',
+        filename: 'page_03.png',
+        category: 'Clinical Editorial Layout & Infographics',
+        dimensions: 'A4 Double Page Spread (May 2018 Archive)',
+        description:
+          'Clinical guideline breakdown, CPD webinar guide, and health features engineered with proportional typographic rhythm.',
+        previewUrl: './portfolio/pages/page_03.png',
+        specs: ['BDA Editorial Spread', 'Proportional Typographic Rhythm', 'Healthcare Information Hierarchy'],
+      },
+    ],
+  },
+  {
     id: 'commonwealth',
-    title: 'Commonwealth Secretariat',
-    organisation: 'Commonwealth Secretariat – London',
+    title: 'Commonwealth Says No More!',
+    organisation: 'Commonwealth Secretariat · Marlborough House, London',
     timeframe: 'Jul 2023 – Mar 2024',
     category: 'Diplomacy & Global Public Service',
     unlockScore: 233,
     harmonicTier: 3,
-    subtitle: 'High-Profile Royal Assemblies, "Commonwealth Says NO MORE" & Blue Charter',
+    isLeadShowcase: true,
+    mockupImage: mockupCommonwealth,
+    leadCaseStudy: {
+      roleScope: 'Digital Content & Campaign UX Designer',
+      challenge:
+        'Unify multi-device visual communication across 56 member nations for urgent domestic & sexual violence advocacy ("Commonwealth Says NO MORE") and executive Blue Charter summits.',
+      uxApproach:
+        'Engineered responsive, WCAG-compliant campaign templates, semantic HTML email design systems, and dignified visual hierarchies tailored for Royal Family assemblies, High Commissioners, and global digital audiences.',
+      outcome:
+        'Achieved a verified 45% open rate on responsive Blue Charter newsletters and powered cohesive global campaign visibility across 56 Commonwealth states.',
+    },
+    subtitle: '56-Nation Human Rights Campaign, Royal Assemblies & 45% Open-Rate UX',
     summary:
-      'Coordinated visual communication and digital asset architecture for high-profile international assemblies attended by members of the Royal Family and distinguished High Commissioners. Collaborated on the global "Commonwealth Says NO MORE" campaign tackling domestic and sexual violence, and authored responsive digital email editions of the Commonwealth Blue Charter newsletter achieving 45% open rates.',
+      'Directed digital visual communication and multi-channel asset systems for the "Commonwealth Says NO MORE" global campaign tackling domestic and sexual violence across 56 member nations, alongside Royal Family summit collateral and responsive Blue Charter newsletters achieving 45% open rates.',
     keyHighlights: [
-      'Visual asset coordination for summits and events attended by members of the Royal Family and Commonwealth High Commissioners.',
-      'Core creative contribution to the "Commonwealth Says NO MORE" global human rights campaign.',
-      'Design, HTML development, and compilation of the Commonwealth Blue Charter newsletters (December 2023, September 2023).',
-      'Video production, motion graphics, and accessible subtitles for digital communication channels.',
-      'Achieved up to 45% email open rates via human-centric typography and WCAG-compliant color contrast systems.',
+      'Core digital & campaign design contributor to "Commonwealth Says NO MORE" across 56 member nations.',
+      'Delivered accessible visual systems for Royal Family assemblies and High Commissioner summits at Marlborough House.',
+      'Designed and coded responsive Commonwealth Blue Charter HTML newsletters sustaining 45% verified open rates.',
+      'Created accessible captioned motion graphics and clean multi-device editorial components.',
     ],
     externalUrl: 'https://thecommonwealth.org/our-work/commonwealth-says-no-more',
     additionalUrls: [
+      {
+        label: 'Commonwealth Says NO MORE',
+        url: 'https://thecommonwealth.org/our-work/commonwealth-says-no-more',
+      },
       {
         label: 'Blue Charter Newsletter (Dec 2023)',
         url: 'https://mailchi.mp/0662d2c86c3c/commonwealth-blue-charter-newsletter-issue-5421570?e=%5bUNIQID%5d',
@@ -580,133 +829,222 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
         url: 'https://mailchi.mp/78e00ecd00e9/commonwealth-blue-charter-newsletter-issue-5409973?e=%5BUNIQID%5D',
       },
     ],
-    tags: ['Diplomacy', 'Royal Assemblies', 'Global Campaign', 'HTML Emails', 'Accessibility'],
+    tags: ['Commonwealth Says NO MORE', '56 Nations', 'HTML Email UX', 'Accessibility', 'Royal Assemblies'],
     color: '#0284c7',
     accentColor: '#38bdf8',
     featuredQuote:
-      'Designing for global diplomacy requires absolute typographic clarity and dignity: every program, briefing, and international charter must communicate with quiet, authoritative balance.',
+      'Designing for global human rights and diplomacy requires clarity, cultural respect, and effortless accessibility across every screen.',
     metrics: [
-      { label: 'Email Open Rate', value: '45% Open Rate' },
-      { label: 'Audience Reach', value: '56 Member Nations' },
-      { label: 'Events Covered', value: 'Royal Family & High Commissioners' },
+      { label: 'Global Reach', value: '56 Nations' },
+      { label: 'Email Open Rate', value: '45% Verified' },
+      { label: 'Summits', value: 'Royal & Ministerial' },
     ],
-    coverImage: './portfolio/pages/page_01.png',
+    coverImage: mockupCommonwealth,
     artworkPieces: [
       {
-        id: 'cw-no-more',
-        title: 'Commonwealth Says NO MORE - Global Human Rights Initiative',
-        filename: 'commonwealth-says-no-more.png',
-        category: 'Global Advocacy & Human Rights Campaign',
-        dimensions: 'Digital Campaign Assets • Global Rollout across 56 Nations',
+        id: 'cw-studio-mockup',
+        title: 'Commonwealth Says NO MORE Responsive Multi-Device Case Study Mockup',
+        filename: 'mockup_commonwealth_nomore.jpg',
+        category: 'Global Advocacy Digital Campaign System',
+        dimensions: 'Desktop, Tablet & Mobile Responsive Campaign Ecosystem',
         description:
-          'Coordinated visual communication and digital asset architecture for high-profile international assemblies attended by members of the Royal Family and Commonwealth High Commissioners.',
-        previewUrl: './portfolio/pages/page_01.png',
-        specs: ['56 Commonwealth Nations Reach', 'Royal Family Assemblies', 'Global Social Media Campaign'],
+          'Coordinated cross-device campaign presentation highlighting human-rights typography, Blue Charter metrics cards, and responsive advocacy layouts.',
+        previewUrl: mockupCommonwealth,
+        specs: ['56 Commonwealth Nations Reach', '45% Responsive Email Open Rate', 'WCAG AAA Contrast Hierarchy'],
       },
       {
-        id: 'cw-blue-charter-dec',
-        title: 'Commonwealth Blue Charter Newsletter (December 2023)',
-        filename: 'commonwealth-blue-charter-dec23.html',
-        category: 'Responsive HTML Email & Environmental Diplomacy',
-        dimensions: 'Multi-Device HTML Email • 45% Verified Open Rate',
+        id: 'cw-no-more',
+        title: 'Commonwealth Says NO MORE — 56-Nation Campaign Portal',
+        filename: 'commonwealth-says-no-more.png',
+        category: 'Global Advocacy & Human Rights Campaign',
+        dimensions: 'Digital Campaign Hero • 56 Member Nations',
         description:
-          'Authored responsive HTML email editions of the Commonwealth Blue Charter newsletter achieving 45% verified email open rates across international delegations.',
-        previewUrl: './portfolio/pages/page_01.png',
-        specs: ['45% Verified Open Rate', 'WCAG AAA Color Contrast', 'Ocean Action Working Groups'],
+          'Visual communication assets deployed across Commonwealth Secretariat summits and digital advocacy briefings.',
+        previewUrl: './assets/commonwealth/cw_says_no_more_hero.png',
+        specs: ['Royal Family Assemblies', 'Global Social Campaign', 'Editorial Consistency'],
+      },
+      {
+        id: 'cw-brand-mark',
+        title: 'Commonwealth Says NO MORE — Campaign Partnership System',
+        filename: 'cw_says_no_more_brand.png',
+        category: 'Accessible Advocacy Design & Action Navigation',
+        dimensions: 'Responsive Support & Get Involved Controls',
+        description:
+          'Clear support pathways ("Get help", "Get involved", "Learn", "How to help") paired with the Commonwealth Says NO MORE identity.',
+        previewUrl: './assets/commonwealth/cw_says_no_more_brand.png',
+        specs: ['High-Contrast Support Actions', 'NO MORE Foundation Partnership', 'Pan-Commonwealth Rollout'],
+      },
+      {
+        id: 'cw-blue-charter-dec23',
+        title: 'Commonwealth Blue Charter Newsletter — Issue 15 (Dec 2023)',
+        filename: 'blue_charter_dec2023.png',
+        category: 'Responsive HTML Email Systems (45% Open Rate)',
+        dimensions: 'Mailchimp Issue 15 · COP28 & Ocean Action Edition',
+        description:
+          'Authored and designed responsive HTML newsletter achieving a 45% open rate across Commonwealth Ocean Action groups and ministries.',
+        previewUrl: './assets/commonwealth/blue_charter_dec2023.png',
+        specs: ['45% Verified Open Rate', 'COP28 Dubai Diary Layouts', 'Responsive Email CSS'],
+      },
+      {
+        id: 'cw-blue-charter-sep23',
+        title: 'Commonwealth Blue Charter Newsletter — Issue 14 (Sep 2023)',
+        filename: 'blue_charter_sep2023.png',
+        category: 'Responsive HTML Email Systems',
+        dimensions: 'Mailchimp Issue 14 · Quarterly Ocean Update',
+        description:
+          'Quarterly Blue Charter digital broadcast linking marine conservation working groups across 56 member nations.',
+        previewUrl: './assets/commonwealth/blue_charter_sep2023.png',
+        specs: ['Responsive HTML Grid', 'Ocean Action Briefings', 'WCAG Legible Hierarchy'],
       },
     ],
   },
   {
     id: 'tfl',
-    title: 'Transport for London',
+    title: 'Transport for London · On Route',
     organisation: 'Transport for London (TfL)',
     timeframe: 'Jan 2022 – Mar 2022',
     category: 'Public Transit & Accessible Documents',
-    unlockScore: 144,
-    harmonicTier: 2,
-    subtitle: 'Lead Designer for "On Route" Magazine (Issue 25) & Accessible PDF Systems',
+    unlockScore: 377,
+    harmonicTier: 4,
+    isLeadShowcase: true,
+    mockupImage: mockupTflAccess,
+    leadCaseStudy: {
+      roleScope: 'Lead Graphic & Accessibility UX Designer',
+      challenge:
+        'Ensure a dense 32-page regulatory & operational publication for London’s Taxi & Private Hire industry met strict UK public-sector WCAG 2.1 accessibility compliance across screen readers and low-vision devices.',
+      uxApproach:
+        'Partnered with TfL editors and an accessibility specialist to engineer full semantic tag trees, logical reading order, alt-text taxonomy, and high-contrast Johnston typographic hierarchy—paired with full-page Metro newspaper commuter spreads.',
+      outcome:
+        'Shipped a benchmark 32-page WCAG-compliant public transit publication and Metro spreads read by 1M+ daily Greater London commuters.',
+    },
+    subtitle: 'Lead UX & Accessibility Architecture for 32-Page Publication & Metro Spreads',
     summary:
-      "Served as lead designer for Issue 25 of On Route, Transport for London's official publication for London's Taxi and Private Hire industry. Collaborated closely with TfL editors and a dedicated digital accessibility specialist to author fully accessible PDF documents complying with public sector accessibility regulations. Also crafted TfL's dedicated travel editorial spreads for Metro commuter newspaper.",
+      'Served as sole Lead Designer for Issue 25 of On Route, Transport for London’s official Taxi and Private Hire publication. Engineered a strictly WCAG-compliant 32-page tagged digital PDF alongside Metro commuter newspaper spreads reaching over one million daily London riders.',
     keyHighlights: [
-      'Sole lead designer for the landmark 32-page Issue 25 of TfL\'s "On Route" magazine.',
-      'Engineered full WCAG accessibility tagging, heading hierarchy, and reading order in PDF format alongside an accessibility specialist.',
-      'Produced Metro commuter newspaper travel spreads viewed by millions of daily London transit passengers.',
-      "Preserved TfL's iconic corporate design identity (Johnston typeface, roundel systems, high-contrast wayfinding).",
+      'Sole lead designer for the 32-page Issue 25 of TfL’s "On Route" publication.',
+      'Co-engineered full WCAG 2.1 semantic PDF tagging, screen-reader flow, and contrast verification.',
+      'Designed Metro commuter newspaper spreads reaching 1M+ daily Greater London passengers.',
+      'Applied TfL’s iconic Johnston typography and roundel geometry to digital and print layouts.',
     ],
-    externalUrl: 'https://content.tfl.gov.uk/on-route-issue-25.pdf',
-    sampleUrl: 'https://content.tfl.gov.uk/on-route-issue-25.pdf',
-    tags: ['TfL', 'Accessible PDF', 'Public Transit', 'Metro Newspaper', 'Editorial'],
+    externalUrl: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
+    sampleUrl: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
+    tags: ['TfL', 'WCAG Accessibility', 'Public Sector UX', 'Tagged PDF', 'Wayfinding Heritage'],
     color: '#c41230',
     accentColor: '#f87171',
     featuredQuote:
-      'Accessibility in public transit documentation is an essential right for every driver, commuter, and passenger across London.',
+      'Accessibility in public transit documentation is a baseline civic right for every driver, commuter, and passenger across London.',
     metrics: [
-      { label: 'Publication', value: 'On Route (Issue 25)' },
-      { label: 'Distribution', value: 'London Taxi & Private Hire' },
-      { label: 'Standard', value: 'Full WCAG Accessible PDF' },
+      { label: 'Compliance', value: 'WCAG 2.1 Tagged' },
+      { label: 'Daily Reach', value: '1M+ Commuters' },
+      { label: 'Scope', value: '32-Page Lead' },
     ],
-    coverImage: './assets/cv/cv_img_7.jpg',
+    coverImage: mockupTflAccess,
     artworkPieces: [
       {
-        id: 'tfl-on-route-25',
-        title: 'TfL On Route Magazine (Issue 25) - Accessible PDF Edition',
-        filename: 'on-route-issue-25.pdf',
-        category: 'Official Transit Publication & Accessible Editorial',
-        dimensions: '32-Page A4 Magazine • WCAG Accessible PDF Tagging',
+        id: 'tfl-studio-mockup',
+        title: 'TfL On Route Digital Reader & Accessible Print Spread Mockup',
+        filename: 'mockup_tfl_accessible_ux.jpg',
+        category: 'Accessible Public Publishing UX Case Study',
+        dimensions: 'Digital Tablet Reader + Printed Publication System',
         description:
-          'Sole lead designer for the landmark 32-page Issue 25 of TfL\'s On Route magazine, serving London\'s Taxi and Private Hire industry with full WCAG accessibility compliance.',
-        previewUrl: './assets/cv/cv_img_7.jpg',
+          'Editorial UX case study uniting screen-reader accessible tablet navigation with crisp high-contrast print information design.',
+        previewUrl: mockupTflAccess,
+        specs: ['Full Semantic PDF Tag Tree', 'Johnston Wayfinding Hierarchy', 'Public-Sector Contrast Standards'],
+      },
+      {
+        id: 'tfl-on-route-25',
+        title: 'TfL On Route Issue 25 — Front Cover ("A greener London")',
+        filename: 'onroute_25_cover.png',
+        category: 'Official Transit Publication & Accessible Editorial',
+        dimensions: '32-Page A4 Magazine • Spring 2022 Edition',
+        description:
+          'Official TfL Taxi and Private Hire cover art-directed by Jonny Coke exploring London’s zero-emission electric cab transition.',
+        previewUrl: './assets/tfl/onroute_25_cover.png',
         specs: ['Official TfL Publication', 'Full WCAG Tagged PDF Structure', 'Johnston Typeface System'],
       },
       {
-        id: 'tfl-metro-spread',
-        title: 'Transport for London Metro Newspaper Commuter Spreads',
-        filename: 'tfl-metro-spread-2022.jpg',
-        category: 'National Newspaper Editorial & Commuter Travel',
-        dimensions: 'Full Page Metro Newspaper Spreads • High-Density Transit News',
+        id: 'tfl-assistance-dogs',
+        title: 'TfL On Route Issue 25 — Assistance Dogs Accessible Infographic',
+        filename: 'onroute_25_assistance_dogs.png',
+        category: 'Inclusive Infographics & Regulatory Guidance',
+        dimensions: 'A4 Infographic Chart • Mayor of London & TfL',
         description:
-          'Crafted TfL\'s dedicated travel editorial spreads for Metro commuter newspaper, viewed by millions of daily London transit passengers.',
-        previewUrl: '',
-        specs: ['Read by Millions Daily', 'Iconic TfL Roundel Integration', 'Urban Transit Hierarchy'],
+          'Colour-coded visual identification matrix helping London private hire and taxi drivers recognise assistance dogs with clear accessibility contrast.',
+        previewUrl: './assets/tfl/onroute_25_assistance_dogs.png',
+        specs: ['High-Contrast Colour-Coded Keys', 'Mayor of London & TfL Branding', 'Screen-Reader Tagged Ordering'],
+      },
+      {
+        id: 'tfl-highlights-spread',
+        title: 'TfL On Route Issue 25 — Highlights & Modular Navigation Grid',
+        filename: 'onroute_25_highlights.png',
+        category: 'Editorial Navigation & Grid Architecture',
+        dimensions: 'A4 Contents & Signposting Spread (p. 4)',
+        description:
+          'Clean four-tile modular index directing drivers straight to regulatory updates, green zone EV guidance, and safety features.',
+        previewUrl: './assets/tfl/onroute_25_highlights.png',
+        specs: ['Modular Signposting Cards', 'WCAG Compliant Reading Flow', 'Electric Black Cab Feature'],
       },
     ],
   },
   {
     id: 'geoscientist',
-    title: 'Geoscientist Magazine',
+    title: 'Geoscientist · PPA Cover Finalist',
     organisation: 'Geological Society of London / Century One',
     timeframe: 'May 2015 – Dec 2017',
     category: 'Scientific Publishing & Editorial Systems',
-    unlockScore: 377,
-    harmonicTier: 4,
-    subtitle: 'Art Direction, Infographics & Monthly Layout Across 28+ Consecutive Issues',
+    unlockScore: 610,
+    harmonicTier: 5,
+    isLeadShowcase: true,
+    mockupImage: mockupGeoscientistPPA,
+    leadCaseStudy: {
+      roleScope: 'Sole Editorial Art Director & Scientific Visual Systems Lead',
+      challenge:
+        'Transform dense geological research papers, seismic surveys, and climate-change telemetry into accessible, high-impact monthly Fellowship editions across 28+ consecutive issues.',
+      uxApproach:
+        'Engineered modular proportional typographic grids, colorblind-safe geological cartographic keys, and conceptual cover storytelling—bridging print craft with 29 screen-ready PDF archives.',
+      outcome:
+        'Shortlisted for PPA Cover of the Year (Business, 2017) for "Blowing Hot & Cold" and delivered 29 live digital Fellowship editions.',
+    },
+    subtitle: 'PPA Cover of the Year 2017 Finalist & 28+ Consecutive Monthly Fellowship Issues',
     summary:
-      'Executed full monthly art direction, publication layout, scientific infographics, and cartographic accessibility for every issue of Geoscientist (the prestigious Fellowship magazine of the Geological Society of London) spanning May 2015 to December 2017. Built modular proportional grid systems to translate complex seismic strata, academic research papers, and paleontological studies into compelling, accessible print and digital PDFs.',
+      'Executed full monthly art direction, publication layout, scientific infographics, and cartographic accessibility for every issue of Geoscientist (the prestigious Fellowship magazine of the Geological Society of London) spanning May 2015 to December 2017. Shortlisted for PPA Cover of the Year (Business, 2017) and archived across 29 full digital issues.',
     keyHighlights: [
-      'Full sole production and editorial layout across 28+ consecutive monthly issues.',
-      'Designed all 29 accessible PDF issues from June 2015 through December 2017.',
-      'Developed colorblind-safe cartographic keys for seismic and stratigraphic geological surveys.',
-      'Integrated dense academic citations with refined typographic rhythm and high-resolution pre-press output.',
+      'Shortlisted for PPA Cover of the Year (Business, 2017) for "Blowing Hot & Cold" (Vol 27 No 4, May 2017).',
+      'Full sole art direction and editorial layout across 28+ consecutive monthly issues.',
+      'Designed all 29 accessible digital PDF issues from June 2015 through December 2017.',
+      'Developed colorblind-safe cartographic keys for seismic, glacial, and stratigraphic geological surveys.',
     ],
     externalUrl: 'https://www.geolsoc.org.uk/geoscientist',
-    sampleUrl: 'https://geoscientist.online/wp-content/uploads/2024/01/Geoscientist-Dec2017-Jan2018-LR.pdf',
+    sampleUrl: 'https://geoscientist.online/wp-content/uploads/2025/05/Geoscientist-2017_27_04-May.pdf',
     additionalUrls: [
+      { label: 'PPA Finalist Issue (May 2017 PDF)', url: 'https://geoscientist.online/wp-content/uploads/2025/05/Geoscientist-2017_27_04-May.pdf' },
       { label: 'Geological Society 2015 Archive', url: 'https://www.geolsoc.org.uk/Geoscientist/Previous-Issues?gy=2015' },
       { label: 'Geological Society 2016 Archive', url: 'https://www.geolsoc.org.uk/Geoscientist/Previous-Issues?gy=2016' },
       { label: 'Geological Society 2017 Archive', url: 'https://www.geolsoc.org.uk/Geoscientist/Previous-Issues?gy=2017' },
     ],
-    tags: ['Geoscientist', 'Editorial Art Direction', 'Scientific Infographics', 'Modular Grids', 'Print & Digital'],
+    tags: ['Geoscientist', 'PPA Cover Finalist', 'Editorial Art Direction', 'Scientific Infographics', 'Modular Grids'],
     color: '#0d9488',
     accentColor: '#2dd4bf',
     featuredQuote:
       'When presenting scientific data, design acts as the bridge between raw seismic measurements and human comprehension.',
     metrics: [
-      { label: 'Tenure', value: '28+ Monthly Issues' },
-      { label: 'Years', value: 'May 2015 – Dec 2017' },
-      { label: 'Digital PDFs', value: '29 Full PDF Archives' },
+      { label: 'Recognition', value: 'PPA 2017 Finalist' },
+      { label: 'Sole Tenure', value: '28+ Monthly Issues' },
+      { label: 'Digital PDFs', value: '29 Live Archives' },
     ],
-    coverImage: './assets/aistudio/IMG_5996_7f12e8e4.jpeg',
+    coverImage: mockupGeoscientistPPA,
     artworkPieces: [
+      {
+        id: 'geo-studio-mockup',
+        title: 'Geoscientist Magazine PPA Cover Finalist Case Study Mockup',
+        filename: 'mockup_geoscientist_ppa_ux.jpg',
+        category: 'Lead Editorial UX Case Study Presentation',
+        dimensions: 'PPA Cover Finalist & Cover Architecture Suite',
+        description:
+          'Studio presentation uniting the PPA Cover of the Year Finalist cover ("Blowing Hot & Cold") with iconic monthly covers across 28+ issues.',
+        previewUrl: mockupGeoscientistPPA,
+        specs: ['PPA Cover of the Year 2017 Finalist', '29 Accessible Fellowship PDFs', 'Colorblind-Safe Scientific Systems'],
+      },
       {
         id: 'geo-cover-dk0',
         title: 'Geoscientist Fellowship Magazine Cover (PPA Cover of the Year Nominee)',
@@ -831,143 +1169,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
         description: 'Interactive Augmented Reality print edition demonstrating tablet-to-paper optical trigger recognition and multi-edition cover gallery.',
         previewUrl: './portfolio/pages/page_02.png',
         specs: ['Blippar AR Marker Recognition', 'Dynamic 3D Overlay Mapping', 'Century One Publishing Innovation'],
-      },
-    ],
-  },
-  {
-    id: 'dietetics-today',
-    title: 'Dietetics Today',
-    organisation: 'British Dietetics Association (BDA)',
-    timeframe: 'Century One Era',
-    category: 'Clinical & Healthcare Editorial Systems',
-    unlockScore: 610,
-    harmonicTier: 5,
-    subtitle: 'Official Membership Publication for British Dietitians & AR Motion Video',
-    summary:
-      'Art direction, editorial layout, and cover design for Dietetics Today, the flagship professional journal of the British Dietetic Association (BDA). Featured dynamic interactive Augmented Reality cover animations that brought nutritional science to life through mobile device scanning.',
-    keyHighlights: [
-      'Complete editorial layout and cover design for the British Dietetic Association.',
-      'Interactive Augmented Reality video demonstration showcasing tactile-to-digital cover animation.',
-      'Communicated clinical dietary guidelines, peer-reviewed studies, and nutritional health infographics.',
-    ],
-    externalUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
-    videoUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
-    sampleUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
-    tags: ['Dietetics Today', 'Healthcare', 'AR Video', 'Infographics', 'BDA'],
-    color: '#16a34a',
-    accentColor: '#4ade80',
-    featuredQuote:
-      'Complex nutritional science demands visual warmth paired with clear information hierarchy.',
-    metrics: [
-      { label: 'Association', value: 'British Dietetic Association' },
-      { label: 'AR Video', value: 'Interactive Demonstration' },
-      { label: 'Discipline', value: 'Clinical Nutrition' },
-    ],
-    coverImage: './portfolio/pages/page_02.png',
-    artworkPieces: [
-      {
-        id: 'dt-cover-1',
-        title: 'Dietetics Today AR Cover - British Dietetic Association',
-        filename: 'FWwvsqd4Gcg (YouTube AR Demo)',
-        category: 'Professional Journal Cover Design & AR',
-        dimensions: 'A4 Magazine Cover • Video Demonstration',
-        description: 'Flagship cover design for the British Dietetic Association (BDA), featuring scannable augmented reality integration and clinical nutritional hierarchy.',
-        previewUrl: './portfolio/pages/page_02.png',
-        videoUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
-        specs: ['Official BDA Journal', 'Interactive AR Marker Grid', 'Prepress CMYK 300 DPI'],
-      },
-      {
-        id: 'dt-spread-1',
-        title: 'Dietetics Today Clinical Nutrition Editorial Spread ("Using Social Media")',
-        filename: 'page_03.png',
-        category: 'Clinical Editorial Layout & Infographics',
-        dimensions: 'A4 Double Page Spread (May 2018 Archive)',
-        description: 'Complex clinical guideline breakdown, CPD webinar guide, and adolescent health eating disorder features engineered with proportional typographic rhythm.',
-        previewUrl: './portfolio/pages/page_03.png',
-        specs: ['BDA May 2018 Editorial Spread', 'Proportional Typographic Rhythm', 'CPD Webinar & Healthcare Features'],
-      },
-      {
-        id: 'dt-spread-3',
-        title: 'Dietetics Today Interactive AR Blippar Demonstration Spread',
-        filename: 'page_02.png',
-        category: 'Augmented Reality Print Spreads & Tablet Scanning',
-        dimensions: 'A4 Double Page Spread • Blippar Marker Matrix',
-        description: 'Tactile-to-digital demonstration layout showcasing iPad scanning of the physical magazine to unlock interactive 3D content alongside 7-issue cover archive.',
-        previewUrl: './portfolio/pages/page_02.png',
-        specs: ['Blippar AR Optical Recognition', 'Tablet-to-Paper Scanner Demonstration', '7-Issue Membership Cover Row'],
-      },
-    ],
-  },
-  {
-    id: 'motorsport-network',
-    title: 'Motorsport Network / Autosport',
-    organisation: 'Motorsport Network – Richmond upon Thames',
-    timeframe: 'May 2019 – Nov 2019',
-    category: 'High-Velocity Sports Marketing & Digital Ads',
-    unlockScore: 987,
-    harmonicTier: 6,
-    subtitle: 'Autosport, F1, Motorsport.com Digital Adverts, MPUs & A/B Testing',
-    summary:
-      "Executed digital and print marketing collateral, animated advertising banners, subscription campaigns, and social media assets across Motorsport Network's global motorsport portfolio (Autosport, F1, Motorsport.com). Utilised rigorous A/B testing methodologies to optimise subscription conversion rates and digital click-through metrics.",
-    keyHighlights: [
-      'Crafted animated HTML5 and GIF advertising campaigns, MPUs, fractionals, and digital takeovers.',
-      'Collaborated on high-velocity marketing campaigns for global automotive and racing audiences.',
-      'Conducted A/B testing to refine messaging hierarchy, typographic balance, and subscription conversions.',
-      'Print adverts placed in globally distributed premier racing publications.',
-    ],
-    externalUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-    sampleUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-    tags: ['Motorsport Network', 'Autosport', 'Formula 1', 'A/B Testing', 'Animated Adverts', 'MPUs'],
-    color: '#ef4444',
-    accentColor: '#fca5a5',
-    featuredQuote:
-      'In high-velocity motorsport marketing, visual immediacy and message clarity at a single glance are what create enduring conversion.',
-    metrics: [
-      { label: 'Brand Portfolio', value: 'Autosport & F1' },
-      { label: 'Optimization', value: 'Continuous A/B Testing' },
-      { label: 'Formats', value: 'MPUs, Digital & Print' },
-    ],
-    coverImage: './assets/aistudio/archive_extracted/Motorsport Network/msn-4.png',
-    artworkPieces: [
-      {
-        id: 'msn-ad-3',
-        title: 'Autosport Father’s Day Subscription Campaign',
-        filename: 'msn-3.png',
-        category: 'National Print & Digital Subscription Campaign',
-        dimensions: 'A4 Magazine Page • High DPI Master Press Archive',
-        description: 'Autosport Father’s Day national direct-response campaign ("Try 6 Issues of Autosport for £6") featuring Brabham BT52 Haynes workshop manual bonus.',
-        previewUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-        specs: ['Autosport National Campaign', 'Brabham BT52 Incentive', 'Direct Debit Subscription Funnel'],
-      },
-      {
-        id: 'msn-ad-2',
-        title: 'Motorsport News Father’s Day Subscription Campaign',
-        filename: 'msn-2.png',
-        category: 'National Print & Digital Subscription Campaign',
-        dimensions: 'Editorial Display Graphic • 800×1138 High DPI',
-        description: 'Direct-response subscription campaign for Motorsport News ("Try 6 Issues of Motorsport News for £6"), structured for rapid conversion across race and rally readership.',
-        previewUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-2.png',
-        specs: ['Motorsport News Campaign', '60% Savings Offer', 'A/B Tested Typography'],
-      },
-      {
-        id: 'msn-ad-4',
-        title: 'Motorsport Network #HeroesMovie Premiere Media Wall',
-        filename: 'msn-4.png',
-        category: 'Event Branding & Step-and-Repeat Backdrop',
-        dimensions: 'Large-Format Press Media Wall • London Screening',
-        description: 'Official step-and-repeat media wall and event backdrop produced for Motorsport Network’s "HEROES" film premiere in London.',
-        previewUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-4.png',
-        specs: ['London Red Carpet Premiere', 'Step-and-Repeat Identity', 'Motorsport Network Branding'],
-      },
-      {
-        id: 'msn-heroes-wall',
-        title: 'Motorsport Network & HEROES Portfolio Archival Spread',
-        filename: 'page_33.png',
-        category: 'Compiled Print & Event Portfolio Spread',
-        dimensions: 'A4 Portfolio Plate • Archival Press Proof',
-        description: 'Archival portfolio plate uniting the Motorsport News, Autosport, and #HeroesMovie London premiere deliverables.',
-        previewUrl: './portfolio/pages/page_33.png',
-        specs: ['Full Campaign Overview', 'Print & Live Event Collateral', 'Archival Portfolio Sheet'],
       },
     ],
   },
@@ -1240,106 +1441,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
           'Wide-format technical packaging label engineered for DalTec full-size vehicle light bars, incorporating barcode whiteout window, voltage ratings, and thermal tolerance ranges (-45~60°C).',
         previewUrl: './assets/aistudio/IMG_5998_05c1c3c4.jpeg',
         specs: ['10-30V DC ECE R65 Approved', 'Barcode & Serial Number Overprint Field', 'Heavy-Duty Industrial Fleet Standards'],
-      },
-    ],
-  },
-  {
-    id: 'heartneuro',
-    title: 'HeartNeuro',
-    organisation: 'HeartNeuro / Jonny Coke Practice',
-    timeframe: '2022 – Present',
-    category: 'Sensory-Conscious Product Architecture',
-    unlockScore: 1597,
-    harmonicTier: 7,
-    subtitle: 'Empathetic Social Product Architecture with Sensory-Conscious Interaction Design',
-    summary:
-      'Sensory-friendly dating and unmasked connections engineered for Autistic, ADHD, and neurodivergent singles. Featuring bidirectional compatibility matching, certified quiet partner venues, live GPS safety beacons, and low-anxiety date communication tools.',
-    keyHighlights: [
-      'Sensory-safe UI with gentle contrast ratios, zero intrusive flashing, and calm interaction pacing.',
-      'Explicit communication intention badges: "Detailed Discussions", "Quiet Companionship", "Low Battery Mode".',
-      'Asynchronous conversational loops that eliminate social anxiety and pressure.',
-      'Engineered for mobile accessibility and full WCAG 2.2 AAA visual compliance.',
-      'Live GPS safety beacon check-ins and verified quiet sensory venue recommendations.',
-    ],
-    externalUrl: 'https://heartneuro.love',
-    tags: ['HeartNeuro', 'Inclusive Design', 'Mobile UI/UX', 'WCAG AAA', 'Sensory Architecture', 'Neurodiversity'],
-    color: '#672288',
-    accentColor: '#c084fc',
-    featuredQuote:
-      'Social applications often rely on high-friction gamification. HeartNeuro establishes psychological comfort through transparent, considerate user patterns.',
-    metrics: [
-      { label: 'Live Platform', value: 'HeartNeuro.love' },
-      { label: 'Design Goal', value: 'Sensory Safety' },
-      { label: 'Compliance', value: 'WCAG 2.2 AAA' },
-    ],
-    isPlaceholder: false,
-    coverImage: './assets/heartneuro/screenshot-discover.jpg',
-    artworkPieces: [
-      {
-        id: 'hn-discover',
-        title: 'HeartNeuro: Low-Pressure Neurodivergent Profile & Discover Card',
-        filename: 'screenshot-discover.jpg',
-        category: 'Sensory UI / UX Mobile Architecture',
-        dimensions: '768×1376 Mobile High-DPI Screen',
-        description:
-          'Low-pressure dating profile interface designed with sensory comfort levels, special interest matching, unmasked compatibility indicators, and calm dark mode contrast.',
-        previewUrl: './assets/heartneuro/screenshot-discover.jpg',
-        specs: ['Bidirectional Sensory Compatibility', 'Calm Dark Mode Palette (#0A0C10)', 'Unmasked Personality Prompts'],
-      },
-      {
-        id: 'hn-venues',
-        title: 'HeartNeuro: Quiet Venues — Sensory Certified Low-Noise Date Spots',
-        filename: 'screenshot-venues.jpg',
-        category: 'Sensory Certified Venue Index',
-        dimensions: '768×1376 Mobile High-DPI Screen',
-        description:
-          'Curated low-sensory date venue directory featuring decibel ratings, lighting dimness assessments, crowd-density heatmaps, and neuro-affirming staff training indicators.',
-        previewUrl: './assets/heartneuro/screenshot-venues.jpg',
-        specs: ['Acoustic Decibel Tracking', 'Ambient Lighting Classification', 'Anxiety-Free Venue Filtering'],
-      },
-      {
-        id: 'hn-safety',
-        title: 'HeartNeuro: Safety Center — Live GPS Beacon & NHS Regional Support',
-        filename: 'screenshot-safety.jpg',
-        category: 'Safety Systems & Crisis Hub Integration',
-        dimensions: '768×1376 Mobile High-DPI Screen',
-        description:
-          'Comprehensive date safety hub with real-time GPS tracking beacon for trusted emergency contacts, discreet exit protocols, and direct integration with UK NHS regional mental health crisis support teams.',
-        previewUrl: './assets/heartneuro/screenshot-safety.jpg',
-        specs: ['Live GPS Trusted Contact Ping', 'NHS Crisis Hub One-Tap Link', 'Discreet Exit Strategy Triggers'],
-      },
-      {
-        id: 'hn-chat',
-        title: 'HeartNeuro: Safe Chat — Sensory Pacing & Communication Badges',
-        filename: 'screenshot-chat.jpg',
-        category: 'Messaging & Interaction Design',
-        dimensions: '768×1376 Mobile High-DPI Screen',
-        description:
-          'Asynchronous messaging platform equipped with explicit pacing indicators ("Processing Reply", "Low Social Battery", "Direct Questions Preferred") eliminating dating ambiguity.',
-        previewUrl: './assets/heartneuro/screenshot-chat.jpg',
-        specs: ['Pacing Indicators & Social Battery Badges', 'No Read-Receipt Anxiety Triggers', 'Plain English Conversational Anchors'],
-      },
-      {
-        id: 'hn-wide',
-        title: 'HeartNeuro: Desktop & Tablet Responsive Experience',
-        filename: 'screenshot-wide.jpg',
-        category: 'Cross-Device UI Architecture',
-        dimensions: '1376×768 Wide Desktop Interface',
-        description:
-          'Wide-viewport responsive dashboard demonstrating fluid adaptation from mobile handheld to desktop sensory exploration.',
-        previewUrl: './assets/heartneuro/screenshot-wide.jpg',
-        specs: ['Fluid CSS Grid Architecture', 'WCAG 2.2 AAA Contrast Consistency', 'Edge Side Panel 480px Layout Support'],
-      },
-      {
-        id: 'hn-brand-icon',
-        title: 'HeartNeuro: Official App Icon & Brand Identity',
-        filename: 'app-icon.jpg',
-        category: 'Brand Identity & Vector Iconography',
-        dimensions: '1024×1024 High-Resolution Vector Asset',
-        description:
-          'Geometric heart-synapse emblem symbolizing neurodivergent romance, biological neural empathy, and dignified sensory safety.',
-        previewUrl: './assets/heartneuro/app-icon.jpg',
-        specs: ['1024×1024 Master Icon', 'Synapse & Neural Flow Geometry', 'Deep Violet & Radiant Lavender Theme'],
       },
     ],
   },

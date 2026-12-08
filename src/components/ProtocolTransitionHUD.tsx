@@ -10,6 +10,7 @@ interface ProtocolTransitionHUDProps {
   parodyMessageIndex?: number;
   onDismissParodyFlash: () => void;
   onSkipToStaticNow?: () => void;
+  onSkipToPortfolio?: () => void;
   reducedMotion?: boolean;
 }
 
@@ -38,6 +39,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
   parodyMessageIndex = 0,
   onDismissParodyFlash,
   onSkipToStaticNow,
+  onSkipToPortfolio,
   reducedMotion = false,
 }) => {
   const staticCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -238,13 +240,25 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                 <Radio className="w-4 h-4 animate-pulse" />
                 <span>10-SECOND COUNTDOWN INITIATED</span>
               </div>
-              <button
-                type="button"
-                onClick={onDismissParodyFlash}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-bold transition cursor-pointer"
-              >
-                Keep Browsing (10s Timer)
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {onSkipToPortfolio && (
+                  <button
+                    type="button"
+                    data-skip-trap="true"
+                    onClick={onSkipToPortfolio}
+                    className="px-4 py-2 rounded-lg bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-mono font-bold transition cursor-pointer"
+                  >
+                    Bow Out · Skip to Portfolio
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onDismissParodyFlash}
+                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-bold transition cursor-pointer"
+                >
+                  Keep Browsing (10s)
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -332,7 +346,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
           </div>
 
           {/* Tabular Clock Readout & Controls */}
-          <div className="min-w-[148px]">
+          <div className="min-w-[168px]">
             <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400">
               <ShieldAlert className={`w-3 h-3 ${isUrgent ? 'text-red-400 animate-pulse' : 'text-sky-400'}`} />
               <span>{isUrgent ? 'Signal Failing' : 'Override Clock'}</span>
@@ -344,8 +358,17 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
             >
               00:{String(clamped).padStart(2, '0')}
             </div>
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] font-mono">
-              <span className="text-slate-400">Site still active</span>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-mono">
+              {onSkipToPortfolio && (
+                <button
+                  type="button"
+                  data-skip-trap="true"
+                  onClick={onSkipToPortfolio}
+                  className="px-2 py-0.5 rounded bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-bold transition cursor-pointer"
+                >
+                  Bow Out · Portfolio
+                </button>
+              )}
               {onSkipToStaticNow && (
                 <button
                   type="button"

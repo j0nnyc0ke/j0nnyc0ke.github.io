@@ -19,13 +19,14 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { CREATOR_PROFILE } from '../data/portfolioData';
+import { CREATOR_PROFILE, LEAD_MOCKUP_IMAGES } from '../data/portfolioData';
 import { soundEngine } from '../game/audio';
 import { GenerativeWireframeSculpture } from './GenerativeWireframeSculpture';
 
 interface LuxuryWhiteCVPortfolioProps {
   onRegisterClick: () => void;
   onPortalEnter?: () => void;
+  onSkipToPortfolio?: (projectId?: string) => void;
   reducedMotion?: boolean;
 }
 
@@ -38,6 +39,8 @@ interface GalleryMediaSlide {
 
 interface FeaturedCaseStudy {
   id: string;
+  portfolioProjectId: string;
+  isLeadFocus?: boolean;
   indexNum: string;
   fibonacciSpan: 'lead' | 'tall' | 'wide' | 'standard';
   discipline: string;
@@ -48,6 +51,9 @@ interface FeaturedCaseStudy {
   role: string;
   awardNote?: string;
   summary: string;
+  uxChallenge?: string;
+  uxProcess?: string;
+  uxOutcome?: string;
   imageUrl?: string;
   specimenPlate?: {
     masthead: string;
@@ -59,6 +65,7 @@ interface FeaturedCaseStudy {
   previewEmbedUrl?: string;
   videoUrl?: string;
   externalUrl?: string;
+  secondaryExternalUrl?: { label: string; url: string };
   gallerySlides: GalleryMediaSlide[];
   metrics: { value: string; label: string }[];
   tagsLine: string;
@@ -77,91 +84,207 @@ interface ExperienceRole {
 
 const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
   {
-    id: 'dietetics-ar',
+    id: 'heart-neuro',
+    portfolioProjectId: 'heartneuro',
+    isLeadFocus: true,
     indexNum: '01',
     fibonacciSpan: 'lead',
-    discipline: 'Augmented Reality & Print',
+    discipline: 'Lead Product UI/UX · Sensory AI',
     filterGroup: 'product_ar',
-    title: 'Dietetics Today — UK Sector-First AR Magazine',
-    organisation: 'Century One Publishing · British Dietetic Association',
-    timeframe: '2018 – 2019',
-    role: 'Lead Editorial Designer & AR Pioneer',
-    awardNote: '1st in UK Membership & Trade Union Sector',
+    title: 'HeartNeuro — Sensory-First AI Dating UX',
+    organisation: 'HeartNeuro (HeartNeuro.love)',
+    timeframe: 'Jun 2026 – Present',
+    role: 'Sole Creator · Lead Product Designer & Developer',
+    awardNote: 'WCAG 2.2 AAA · 8-Vector AI',
     summary:
-      'Spearheaded the design and technical deployment of the UK membership and trade union publishing sector’s first-ever Augmented Reality enabled print magazine. Physical covers unlock live 3D motion graphics, video interviews, and interactive editorial layers.',
-    imageUrl: './portfolio/pages/page_02.png',
-    previewEmbedUrl:
-      'https://www.youtube.com/embed/FWwvsqd4Gcg?autoplay=1&mute=1&loop=1&playlist=FWwvsqd4Gcg&playsinline=1&controls=0&rel=0&modestbranding=1',
-    externalUrl: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
+      'Designed an inclusive sensory-conscious dating product pairing neurodivergent singles across eight compatibility dimensions—eliminating swipe-burnout through calm contrast systems, sensory tolerance sliders, and verified quiet venues.',
+    uxChallenge:
+      'Mainstream dating apps induce sensory overload, social masking pressure, and Rejection Sensitive Dysphoria.',
+    uxProcess:
+      'Replaced rapid-fire swipe mechanics with an 8-vector sensory slider matrix, WCAG AAA calm-contrast UI cards, and explicit energy badges.',
+    uxOutcome:
+      'Full end-to-end responsive architecture anchored around psychological comfort, 60-minute date boundaries, and quiet venue discovery.',
+    imageUrl: LEAD_MOCKUP_IMAGES.heartneuro,
+    externalUrl: 'https://heartneuro.love',
     gallerySlides: [
-      {
-        label: 'AR Live Demonstration (YouTube Short)',
-        embedUrl:
-          'https://www.youtube.com/embed/FWwvsqd4Gcg?autoplay=1&loop=1&playlist=FWwvsqd4Gcg&playsinline=1&rel=0',
-      },
-      { label: 'Interactive AR Print & Blippar Spread', imageUrl: './portfolio/pages/page_02.png' },
+      { label: 'Lead UX Case Study Mockup', imageUrl: LEAD_MOCKUP_IMAGES.heartneuro },
+      { label: 'Mobile Discover Card', imageUrl: './assets/heartneuro/screenshot-discover.jpg' },
+      { label: 'Responsive Web Landing Experience', imageUrl: './assets/heartneuro/screenshot-wide.jpg' },
+      { label: 'Neural Heart Brand Key Visual', imageUrl: './assets/heartneuro/og-image.jpg' },
     ],
     metrics: [
-      { value: '1st in Sector', label: 'AR Print Milestone' },
-      { value: '15,000+', label: 'Social Reach Built' },
-      { value: '2x Finalist', label: 'PPA Portfolio' },
+      { value: '8-Vector', label: 'Sensory AI Model' },
+      { value: 'WCAG AAA', label: 'Visual Compliance' },
+      { value: '60-Min', label: 'Boundary Pacing' },
     ],
-    tagsLine: 'Augmented Reality · InDesign · Photoshop · After Effects',
+    tagsLine: 'Lead Product UX · Sensory Threshold UI · WCAG AAA',
     highlights: [
-      'Pioneered the UK membership & trade union publishing sector’s first AR-enabled print cover.',
-      'Embedded optical recognition targets seamlessly inside Swiss editorial typography grids.',
-      'Merged physical print circulation with interactive smartphone 3D motion stories.',
+      'Matches Autistic, ADHD, AuDHD, and neurodivergent singles by real sound, light, and crowd thresholds.',
+      'Replaces dopamine swipe loops with code-enforced 60-minute boundaries and calm asynchronous messaging.',
+      'Ships live GPS date safety beacons and sensory-certified quiet coffee shop venue indices.',
     ],
   },
   {
-    id: 'heart-neuro',
+    id: 'dietetics-ar',
+    portfolioProjectId: 'dietetics-today',
+    isLeadFocus: true,
     indexNum: '02',
     fibonacciSpan: 'tall',
-    discipline: 'Digital Product & AI UX',
+    discipline: 'Augmented Reality & BDA One Blue Dot',
     filterGroup: 'product_ar',
-    title: 'Heart Neuro — AI Sensory Dating Architecture',
-    organisation: 'Heart Neuro (heartneuro.love)',
-    timeframe: 'Jun 2026 – Present',
-    role: 'Sole Creator, Lead Product Designer & Developer',
-    awardNote: '8-Vector Sensory Algorithm',
+    title: 'Dietetics Today — Sector-First AR & BDA One Blue Dot',
+    organisation: 'British Dietetic Association (BDA) · Century One',
+    timeframe: '2018 – 2019',
+    role: 'Lead Editorial UX Designer & AR Pioneer',
+    awardNote: '1st in UK Membership & Trade Union Sector',
     summary:
-      'Solely architecting and designing an AI-powered dating platform pairing neurodivergent singles across eight compatibility dimensions: sensory tolerances, neuro-type, pacing, communication style, and core values.',
-    imageUrl: './assets/heartneuro/og-image.jpg',
-    externalUrl: 'https://heartneuro.love',
+      'Directed the UK membership & trade union sector’s first-ever Augmented Reality magazine and visual storytelling for the British Dietetic Association—connecting print sustainability diagrams like BDA One Blue Dot to interactive digital overlays.',
+    uxChallenge:
+      'Bridge tactile print journalism and dense sustainable diet research ("One Blue Dot") into intuitive interactive mobile layers.',
+    uxProcess:
+      'Engineered scannable Blippar optical triggers inside modular editorial typography grids to launch tablet & phone AR overlays cleanly.',
+    uxOutcome:
+      'Delivered an industry-first AR membership edition for UK dietitians while structuring enduring One Blue Dot sustainability visuals.',
+    imageUrl: LEAD_MOCKUP_IMAGES.dieteticsToday,
+    externalUrl: 'https://www.bda.uk.com/resource-report/one-blue-dot.html',
+    secondaryExternalUrl: {
+      label: 'Watch AR Short (YouTube)',
+      url: 'https://www.youtube.com/shorts/FWwvsqd4Gcg',
+    },
     gallerySlides: [
-      { label: 'Brand & Sensory Identity', imageUrl: './assets/heartneuro/og-image.jpg' },
-      { label: 'Discovery Interface', imageUrl: './assets/heartneuro/screenshot-discover.jpg' },
-      { label: 'Quiet Venues & Safety', imageUrl: './assets/heartneuro/screenshot-venues.jpg' },
-      { label: 'Calm Communication UI', imageUrl: './assets/heartneuro/screenshot-chat.jpg' },
+      { label: 'One Blue Dot & AR Studio Mockup', imageUrl: LEAD_MOCKUP_IMAGES.dieteticsToday },
+      {
+        label: 'AR Live Demonstration (YouTube)',
+        embedUrl:
+          'https://www.youtube.com/embed/FWwvsqd4Gcg?autoplay=1&loop=1&playlist=FWwvsqd4Gcg&playsinline=1&rel=0',
+      },
+      { label: 'BDA One Blue Dot Toolkit', imageUrl: './assets/bda/bda_one_blue_dot_web.png' },
+      { label: 'One Blue Dot Earth Cover', imageUrl: './videos/dtcover1-ar-thumb.png' },
+      { label: 'Blippar AR Print & Spread', imageUrl: './portfolio/pages/page_02.png' },
     ],
     metrics: [
-      { value: '8-Vector', label: 'Compatibility Model' },
-      { value: 'WCAG AAA', label: 'Sensory UX' },
-      { value: '60-Min', label: 'Date Boundaries' },
+      { value: '1st in Sector', label: 'UK AR Magazine' },
+      { value: 'One Blue Dot', label: 'BDA Sustainability' },
+      { value: '15,000+', label: 'Audience Built' },
     ],
-    tagsLine: 'Product Architecture · Sensory AI Matching · WCAG AAA',
+    tagsLine: 'Augmented Reality UX · One Blue Dot · Print-to-Mobile Systems',
     highlights: [
-      'Matches Autistic, ADHD, AuDHD, Dyspraxic, and HSP singles by real sensory thresholds.',
-      'Eliminates dopamine swipe-burnout with code-enforced 60-minute timers and parallel-play dates.',
-      'Designed calm visual contrast and zero-masking onboarding flows from scratch.',
+      'Pioneered the UK membership & trade union publishing sector’s first AR-enabled print cover.',
+      'Translated BDA environmental nutrition guidance (One Blue Dot) into accessible visual frameworks.',
+      'Merged physical magazine reading with instant 3D motion stories and video explainers.',
+    ],
+  },
+  {
+    id: 'commonwealth-secretariat',
+    portfolioProjectId: 'commonwealth',
+    isLeadFocus: true,
+    indexNum: '03',
+    fibonacciSpan: 'standard',
+    discipline: 'Global Campaign & Digital UX',
+    filterGroup: 'global_civic',
+    title: 'Commonwealth Secretariat — Says No More!',
+    organisation: 'Commonwealth Secretariat · Marlborough House',
+    timeframe: 'Jul 2023 – Mar 2024',
+    role: 'Digital Content & Campaign UX Designer',
+    awardNote: '56 Member Nations · 45% Open Rate',
+    summary:
+      'Directed responsive campaign collateral and cross-device digital systems for "Commonwealth Says No More!" across 56 member nations alongside Royal Family assemblies and responsive Blue Charter newsletters.',
+    uxChallenge:
+      'Ensure urgent human-rights advocacy and diplomatic summit communications read with immediate clarity across diverse devices in 56 states.',
+    uxProcess:
+      'Authored mobile-first accessible HTML email frameworks, dignified campaign typography, and captioned motion explainer assets.',
+    uxOutcome:
+      'Sustained a verified 45% newsletter open rate across delegations and unified multi-channel visibility for Commonwealth Says No More!',
+    imageUrl: LEAD_MOCKUP_IMAGES.commonwealth,
+    externalUrl: 'https://thecommonwealth.org/our-work/commonwealth-says-no-more',
+    secondaryExternalUrl: {
+      label: 'Blue Charter Newsletter (Dec 2023)',
+      url: 'https://mailchi.mp/0662d2c86c3c/commonwealth-blue-charter-newsletter-issue-5421570?e=%5bUNIQID%5d',
+    },
+    gallerySlides: [
+      { label: 'Multi-Device Campaign UX Mockup', imageUrl: LEAD_MOCKUP_IMAGES.commonwealth },
+      { label: 'Commonwealth Says NO MORE Hero', imageUrl: './assets/commonwealth/cw_says_no_more_hero.png' },
+      { label: 'Campaign Identity & Action Controls', imageUrl: './assets/commonwealth/cw_says_no_more_brand.png' },
+      { label: 'Blue Charter Newsletter (Dec 2023)', imageUrl: './assets/commonwealth/blue_charter_dec2023.png' },
+    ],
+    metrics: [
+      { value: '45%', label: 'Email Open Rate' },
+      { value: '56 Nations', label: 'Global Advocacy' },
+      { value: 'Royal Events', label: 'Summit Systems' },
+    ],
+    tagsLine: 'Commonwealth Says NO MORE · Responsive HTML UX · Accessibility',
+    highlights: [
+      'Core campaign and visual design contributor to the 56-nation "Commonwealth Says No More!" initiative.',
+      'Engineered responsive Commonwealth Blue Charter HTML email editions achieving 45% open rates.',
+      'Produced accessible captioned video and visual collateral for Royal Family assemblies.',
+    ],
+  },
+  {
+    id: 'tfl-on-route',
+    portfolioProjectId: 'tfl',
+    isLeadFocus: true,
+    indexNum: '04',
+    fibonacciSpan: 'standard',
+    discipline: 'Public-Sector WCAG & Editorial UX',
+    filterGroup: 'global_civic',
+    title: "TfL — 'On Route' Issue 25 & WCAG Accessibility",
+    organisation: 'Transport for London (TfL)',
+    timeframe: 'Jan 2022 – Mar 2022',
+    role: 'Lead Graphic & Accessibility UX Designer',
+    awardNote: 'WCAG 2.1 Tagged PDF Lead',
+    summary:
+      'Sole Lead Designer for Issue 25 of TfL’s official Taxi & Private Hire publication—engineering a strictly WCAG-compliant 32-page tagged digital reader PDF alongside Metro commuter newspaper spreads.',
+    uxChallenge:
+      'Make a 32-page operational regulatory transit journal effortless for screen readers, low-vision drivers, and rapid mobile reading.',
+    uxProcess:
+      'Built full semantic PDF tag trees, logical keyboard/screen-reader reading order, and verified high-contrast Johnston typography.',
+    uxOutcome:
+      'Delivered a benchmark public-sector WCAG 2.1 publication plus national Metro newspaper spreads reaching 1M+ daily commuters.',
+    imageUrl: LEAD_MOCKUP_IMAGES.tfl,
+    externalUrl: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
+    gallerySlides: [
+      { label: 'Accessible Digital & Print UX Mockup', imageUrl: LEAD_MOCKUP_IMAGES.tfl },
+      { label: 'On Route Issue 25 Front Cover', imageUrl: './assets/tfl/onroute_25_cover.png' },
+      { label: 'Assistance Dogs Accessible Guide', imageUrl: './assets/tfl/onroute_25_assistance_dogs.png' },
+      { label: 'Highlights & Navigation Grid', imageUrl: './assets/tfl/onroute_25_highlights.png' },
+    ],
+    metrics: [
+      { value: 'WCAG 2.1', label: 'Tagged PDF Spec' },
+      { value: '1M+ Daily', label: 'Commuter Reach' },
+      { value: '32 Pages', label: 'Issue 25 Lead' },
+    ],
+    tagsLine: 'Accessible PDF UX · Johnston Typeface · Public Transit',
+    highlights: [
+      'Engineered semantic screen-reader tag trees and verified contrast across 32 dense operational pages.',
+      'Designed full-page Metro commuter spreads reaching Greater London transit passengers.',
+      'Upheld Transport for London’s iconic wayfinding legibility and typographic precision.',
     ],
   },
   {
     id: 'geoscientist-ppa',
-    indexNum: '03',
+    portfolioProjectId: 'geoscientist',
+    isLeadFocus: true,
+    indexNum: '05',
     fibonacciSpan: 'standard',
-    discipline: 'Scientific Editorial Systems',
+    discipline: 'Scientific Editorial & Data UX',
     filterGroup: 'editorial_ppa',
     title: 'Geoscientist — 28+ Issues & PPA Cover Finalist',
     organisation: 'Geological Society of London',
     timeframe: 'May 2015 – Dec 2017',
-    role: 'Editorial Art Director & Production Lead',
+    role: 'Sole Editorial Art Director & Production Lead',
     awardNote: 'PPA Finalist · Cover of the Year 2017',
     summary:
-      'Sole monthly art direction, scientific infographic systems, and colorblind-safe cartography for the Geological Society of London—shortlisted for PPA Cover of the Year (Business, 2017).',
-    imageUrl: './assets/aistudio/IMG_5996_7f12e8e4.jpeg',
+      'Sole monthly art direction, scientific infographic systems, and colorblind-safe cartography for the Geological Society of London—shortlisted for PPA Cover of the Year (Business, 2017) across 29 archived PDF editions.',
+    uxChallenge:
+      'Make complex seismic telemetry, stratigraphy, and academic papers intuitive across both monthly Fellowship print and screen PDFs.',
+    uxProcess:
+      'Built modular proportional typography grids, colorblind-safe geological cartographic keys, and conceptual issue covers.',
+    uxOutcome:
+      'Shortlisted for PPA Cover of the Year (Business, 2017) for "Blowing Hot & Cold" alongside 29 live digital Fellowship PDFs.',
+    imageUrl: LEAD_MOCKUP_IMAGES.geoscientist,
     externalUrl: 'https://geoscientist.online/wp-content/uploads/2025/05/Geoscientist-2017_27_04-May.pdf',
     gallerySlides: [
+      { label: 'Geoscientist PPA UX Case Study Mockup', imageUrl: LEAD_MOCKUP_IMAGES.geoscientist },
       { label: 'Blowing Hot & Cold (PPA Nominee)', imageUrl: './assets/aistudio/IMG_5996_7f12e8e4.jpeg' },
       { label: 'Hardstoft First Oilfield', imageUrl: './portfolio/pages/page_06.png' },
       { label: 'Game of Drones Surveys', imageUrl: './portfolio/pages/page_07.png' },
@@ -181,72 +304,8 @@ const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
     ],
   },
   {
-    id: 'commonwealth-secretariat',
-    indexNum: '04',
-    fibonacciSpan: 'standard',
-    discipline: 'Global Diplomatic Campaigns',
-    filterGroup: 'global_civic',
-    title: 'Commonwealth Secretariat Global Summits',
-    organisation: 'Commonwealth Secretariat · Marlborough House',
-    timeframe: 'Jul 2023 – Mar 2024',
-    role: 'Digital Content Designer',
-    summary:
-      'Crafted high-profile visual communications for landmark summits attended by members of the Royal Family and High Commissioners across 56 member nations, including "Commonwealth Says No MORE" and Blue Charter newsletters.',
-    imageUrl: './assets/cv/cv_img_8.jpg',
-    externalUrl: 'https://thecommonwealth.org/our-work/commonwealth-says-no-more',
-    gallerySlides: [
-      { label: 'Commonwealth Global Campaign', imageUrl: './assets/cv/cv_img_8.jpg' },
-      { label: 'Diplomatic Assembly Visuals', imageUrl: './portfolio/pages/page_01.png' },
-    ],
-    metrics: [
-      { value: '45%', label: 'Email Open Rate' },
-      { value: '56 Nations', label: 'Global Reach' },
-      { value: 'Royal Events', label: 'Dignitary Summits' },
-    ],
-    tagsLine: 'HTML Email UX · After Effects Motion · WCAG Digital Systems',
-    highlights: [
-      'Engineered responsive HTML email newsletters sustaining 45% verified open rates.',
-      'Delivered visual collateral for Royal Family assemblies and international summits.',
-      'Produced captioned accessible video and editorial systems across 56 member states.',
-    ],
-  },
-  {
-    id: 'tfl-on-route',
-    indexNum: '05',
-    fibonacciSpan: 'standard',
-    discipline: 'Accessible Public Publishing',
-    filterGroup: 'global_civic',
-    title: "TfL 'On Route' Issue 25 & Metro Press",
-    organisation: 'Transport for London (TfL)',
-    timeframe: 'Jan 2022 – Mar 2022',
-    role: 'Lead Graphic Designer (Freelance)',
-    summary:
-      'Served as sole Lead Designer for Issue 25 of TfL’s official Taxi & Private Hire publication—engineering a strictly WCAG-compliant 32-page PDF alongside Metro commuter newspaper features.',
-    specimenPlate: {
-      masthead: 'OnRoute',
-      subhead: 'Transport for London · Issue 25',
-      specLine: 'Spring 2022 · 32-Page WCAG 2.1 PDF & Metro Press',
-      accentHex: '#dc241f',
-    },
-    externalUrl: 'https://content.tfl.gov.uk/on-route-issue-25.pdf',
-    gallerySlides: [
-      { label: 'On Route Issue 25 Editorial Spec' },
-      { label: 'On Route Spring 2022 Masthead', imageUrl: './assets/cv/cv_img_7.jpg' },
-    ],
-    metrics: [
-      { value: 'WCAG 2.1', label: 'Tagged PDF Spec' },
-      { value: '1M+ Daily', label: 'Metro Readers' },
-      { value: '32 Pages', label: 'Issue 25 Lead' },
-    ],
-    tagsLine: 'Accessible PDF Architecture · Johnston Typeface · Commuter Press',
-    highlights: [
-      'Built full semantic screen-reader tag trees and verified contrast across 32 pages.',
-      'Designed full-page Metro commuter spreads reaching Greater London transit riders.',
-      'Upheld Transport for London’s iconic typographic and wayfinding heritage.',
-    ],
-  },
-  {
     id: 'dewalt-dragonfly',
+    portfolioProjectId: 'dragonfly-dewalt-stanley',
     indexNum: '06',
     fibonacciSpan: 'wide',
     discipline: 'Global Licensing & 3D Motion',
@@ -278,6 +337,7 @@ const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
   },
   {
     id: 'scope-ppa',
+    portfolioProjectId: 'scope-ipem',
     indexNum: '07',
     fibonacciSpan: 'tall',
     discipline: 'Membership Publishing',
@@ -308,6 +368,7 @@ const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
   },
   {
     id: 'brent-civic',
+    portfolioProjectId: 'brent-council',
     indexNum: '08',
     fibonacciSpan: 'standard',
     discipline: 'Civic Culture & Public Health',
@@ -334,49 +395,6 @@ const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
       'Designed double-page Borough of Culture editorial features celebrating musical heritage.',
       'Crafted ceremonial VIP invitations for the Office of the Mayor of Brent at Wembley.',
       'Produced high-legibility public health print and environmental awareness campaigns.',
-    ],
-  },
-  {
-    id: 'motorsport-network',
-    indexNum: '09',
-    fibonacciSpan: 'standard',
-    discipline: 'High-Velocity Sports Marketing & Print',
-    filterGroup: 'brand_motion',
-    title: 'Motorsport Network — Autosport & F1 Campaigns',
-    organisation: 'Motorsport Network · Richmond upon Thames',
-    timeframe: 'May 2019 – Nov 2019',
-    role: 'Marketing & Digital Campaign Designer',
-    summary:
-      'Executed high-velocity digital display ads, subscription acquisition funnels, and national print campaigns across Autosport, Motorsport News, Formula 1, and global premiere events.',
-    imageUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-4.png',
-    gallerySlides: [
-      {
-        label: 'Motorsport Network #HeroesMovie Media Wall',
-        imageUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-4.png',
-      },
-      {
-        label: 'Autosport Father’s Day National Campaign',
-        imageUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-      },
-      {
-        label: 'Motorsport News National Subscription Ad',
-        imageUrl: './assets/aistudio/archive_extracted/Motorsport Network/msn-2.png',
-      },
-      {
-        label: 'Motorsport Network Portfolio Spread',
-        imageUrl: './portfolio/pages/page_33.png',
-      },
-    ],
-    metrics: [
-      { value: 'A/B CTR+', label: 'Subscription Uplift' },
-      { value: 'Global F1', label: 'Autosport & MSN' },
-      { value: 'Print + Web', label: 'MPUs & Premiere' },
-    ],
-    tagsLine: 'Autosport · Motorsport News · A/B Conversion · Event Collateral',
-    highlights: [
-      'Optimised subscription acquisition and CTR across Autosport and Motorsport.com via A/B tested creative.',
-      'Designed national direct-response Father’s Day press adverts for Autosport and Motorsport News.',
-      'Created the official step-and-repeat media wall for Motorsport Network’s London HEROES premiere.',
     ],
   },
 ];
@@ -473,14 +491,14 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
   },
   {
     id: 'role-motorsport',
-    title: 'Marketing Graphic Designer',
+    title: 'Marketing Designer (Subscriptions Department)',
     organisation: 'Motorsport Network',
     period: 'May 2019 – Nov 2019',
     location: 'Richmond upon Thames, London',
     group: 'editorial_brand',
     bullets: [
-      'Produced high-conversion digital adverts, motion graphics, and print subscription collateral across international motorsport media titles.',
-      'Conducted A/B creative testing to systematically lift CTR and paid subscription conversions.',
+      'Produced digital subscription banners and print acquisition collateral within the Subscriptions Department.',
+      'Collaborated with internal creative and acquisition teams to support campaign rollouts.',
     ],
   },
   {
@@ -618,15 +636,16 @@ const RevealBlock: React.FC<{
 export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   onRegisterClick,
   onPortalEnter,
+  onSkipToPortfolio,
   reducedMotion = false,
 }) => {
   const [inspectedStudyIds, setInspectedStudyIds] = useState<Record<string, boolean>>({});
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   const [heroStageTab, setHeroStageTab] = useState<'motion' | 'qr'>('motion');
-  const [chromaUnlockedAll, setChromaUnlockedAll] = useState<boolean>(false);
+  const [chromaUnlockedAll, setChromaUnlockedAll] = useState<boolean>(true);
   const [activeWorkFilter, setActiveWorkFilter] = useState<
-    'all' | 'product_ar' | 'global_civic' | 'editorial_ppa' | 'brand_motion'
-  >('all');
+    'lead_5' | 'all' | 'product_ar' | 'global_civic' | 'editorial_ppa' | 'brand_motion'
+  >('lead_5');
   const [activeRoleFilter, setActiveRoleFilter] = useState<
     'all' | 'leadership' | 'global_civic' | 'editorial_brand'
   >('all');
@@ -721,7 +740,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   };
 
   const filteredStudies =
-    activeWorkFilter === 'all'
+    activeWorkFilter === 'lead_5'
+      ? FEATURED_CASE_STUDIES.filter(s => s.isLeadFocus)
+      : activeWorkFilter === 'all'
       ? FEATURED_CASE_STUDIES
       : FEATURED_CASE_STUDIES.filter(s => s.filterGroup === activeWorkFilter);
 
@@ -731,6 +752,13 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
       : EXPERIENCE_ROLES.filter(r => r.group === activeRoleFilter);
 
   const getFibonacciGridClass = (_study: FeaturedCaseStudy, index: number) => {
+    if (activeWorkFilter === 'lead_5') {
+      if (index === 0) return 'lg:col-span-7';
+      if (index === 1) return 'lg:col-span-6';
+      if (index === 2) return 'lg:col-span-5';
+      if (index === 3) return 'lg:col-span-4';
+      return 'lg:col-span-4';
+    }
     if (activeWorkFilter !== 'all') {
       if (filteredStudies.length === 1) return 'lg:col-span-13';
       if (filteredStudies.length === 3) {
@@ -743,18 +771,18 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
     if (index === 2) return 'lg:col-span-4';
     if (index === 3) return 'lg:col-span-5';
     if (index === 4) return 'lg:col-span-4';
-    if (index === 5) return 'lg:col-span-8';
-    if (index === 6) return 'lg:col-span-5';
-    if (index === 7) return 'lg:col-span-5';
-    return 'lg:col-span-8';
+    if (index === 5) return 'lg:col-span-5';
+    if (index === 6) return 'lg:col-span-4';
+    return 'lg:col-span-4';
   };
 
   const inspectedCount = Object.keys(inspectedStudyIds).length;
-  const totalStudiesCount = FEATURED_CASE_STUDIES.length;
+  const totalStudiesCount = filteredStudies.length;
 
   return (
     <div
-      onClickCapture={() => {
+      onClickCapture={e => {
+        if ((e.target as HTMLElement)?.closest('[data-skip-trap="true"]')) return;
         ensureEntryAudio();
         onRegisterClick();
       }}
@@ -952,14 +980,27 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             {/* Top Editorial Spec Line */}
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#4a4a50] pointer-events-auto">
               <span className="font-mono tracking-wide">
-                Jonathan Coke · Senior Graphic, Digital &amp; Motion Designer
+                Jonathan Coke · Lead UI/UX &amp; Digital Design Portfolio
               </span>
-              <span className="font-mono tabular-nums text-[#0a0a0b]">
-                London, UK · 25+ Years
-              </span>
+              <div className="flex items-center gap-4">
+                <span className="font-mono tabular-nums text-[#0a0a0b]">
+                  London, UK · 25+ Years
+                </span>
+                {onSkipToPortfolio && (
+                  <button
+                    id="intro-bow-out-top-btn"
+                    type="button"
+                    data-skip-trap="true"
+                    onClick={() => onSkipToPortfolio()}
+                    className="font-mono font-semibold text-[#ff4d00] hover:text-[#0a0a0b] underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Bow Out · Skip to Portfolio →
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Bottom Split: Dominant Display Headline + Distinct Work Reel & Sculpture Selector */}
+            {/* Bottom Split: Dominant Display Headline + Distinct Work Reel & Fast-Track Bow Out */}
             <div className="pt-28 sm:pt-36 lg:pt-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
               <div className="lg:col-span-7 space-y-5 pointer-events-auto min-w-0">
                 <h1
@@ -971,8 +1012,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </h1>
 
                 <p className="text-sm sm:text-base text-[#3f3f46] leading-relaxed max-w-xl font-normal">
-                  Twenty-five years directing editorial print, Augmented Reality publications, public-sector
-                  accessibility for Transport for London and the Commonwealth, and neurodivergent AI product design.
+                  Curated around five high-impact case studies spanning HeartNeuro’s sensory AI product architecture,
+                  Dietetics Today’s UK-first AR &amp; BDA One Blue Dot sustainability work, Commonwealth Says No More!,
+                  TfL accessibility, and Geoscientist’s PPA-nominated editorial architecture.
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -981,42 +1023,46 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     onClick={() => scrollToSection('cv-selected-works')}
                     className="group px-6 py-3 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                   >
-                    <span>Explore Selected Works</span>
+                    <span>Review 5 Lead Case Studies</span>
                     <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
-                    className="px-5 py-3 rounded-full border border-black/15 bg-white/90 hover:bg-white hover:border-[#ff4d00] text-[#0a0a0b] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current text-[#ff4d00]" />
-                    <span>Watch AR Print Film</span>
-                  </button>
+                  {onSkipToPortfolio && (
+                    <button
+                      id="intro-bow-out-hero-btn"
+                      type="button"
+                      data-skip-trap="true"
+                      onClick={() => onSkipToPortfolio()}
+                      className="px-5 py-3 rounded-full border border-black/20 bg-white/95 hover:bg-[#ff4d00] hover:border-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#ff4d00] group-hover:text-white" />
+                      <span>Bow Out · Skip to Portfolio</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Right Column: Bespoke Featured Plate Card + 3D Geometry Controls */}
+              {/* Right Column: Lead Focus Case Study Preview */}
               <div className="lg:col-span-5 flex flex-col lg:items-end justify-end gap-3.5 pointer-events-auto min-w-0">
                 <button
                   type="button"
                   onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
-                  className="group/peek hidden sm:flex items-center gap-3.5 p-2.5 pr-4 rounded-2xl bg-white/90 border border-black/10 hover:border-[#ff4d00] transition-all duration-200 cursor-pointer max-w-[340px] text-left"
+                  className="group/peek hidden sm:flex items-center gap-3.5 p-2.5 pr-4 rounded-2xl bg-white/95 border border-black/10 hover:border-[#ff4d00] transition-all duration-200 cursor-pointer max-w-[340px] text-left"
                 >
                   <div className="w-16 h-12 rounded-xl overflow-hidden bg-[#121214] shrink-0 border border-black/10">
                     <img
-                      src="./portfolio/pages/page_02.png"
-                      alt="Dietetics Today AR Live Cover"
-                      className="w-full h-full object-cover object-top"
+                      src={FEATURED_CASE_STUDIES[0].imageUrl}
+                      alt={FEATURED_CASE_STUDIES[0].title}
+                      className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-[11px] font-mono text-[#ff4d00] font-semibold">
-                      Featured · 01 AR Print
+                      Lead Study · 01 HeartNeuro
                     </div>
                     <div className="text-xs font-bold text-[#0a0a0b] truncate">
-                      Dietetics Today Live Cover
+                      Sensory-First Dating UI Mockup
                     </div>
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-[#71717a] group-hover/peek:text-[#ff4d00] shrink-0 transition-colors" />
@@ -1067,7 +1113,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 <span className="text-[#ff4d00]">·</span>
                 <span>DeWalt &amp; Stanley Workwear</span>
                 <span className="text-[#ff4d00]">·</span>
-                <span>Motorsport Network</span>
+                <span>Geoscientist PPA Finalist</span>
                 <span className="text-[#ff4d00]">·</span>
               </div>
             ))}
@@ -1083,35 +1129,35 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 sm:mb-14">
               <div className="space-y-3 max-w-2xl">
                 <p className="text-xs font-mono tracking-wider text-[#ff4d00] font-semibold">
-                  01 / Selected Commissions · 01 — 09
+                  01 / Lead UI/UX Spotlight · {activeWorkFilter === 'lead_5' ? '5 Curated Case Studies' : `${filteredStudies.length} Commissions`}
                 </p>
                 <h2
                   style={{ textWrap: 'balance' }}
                   className="font-architectural-display text-2xl sm:text-5xl font-extrabold tracking-[-0.035em] text-[#0a0a0b]"
                 >
-                  Groundbreaking &amp; award-nominated works.
+                  Focused case studies for rapid review.
                 </h2>
                 <p className="text-sm sm:text-base text-[#52525b] leading-relaxed">
-                  Archival monochrome frames ignite into full studio colour on hover or inspection. Select any
-                  plate to view motion reels, spreads, and verified metrics.
+                  Edited for a decisive 60-minute portfolio review—leading with custom UI, AR, and multi-device
+                  campaign mockups alongside measurable outcomes.
                 </p>
 
                 {/* Crisp Unboxed Portfolio Discovery Meter */}
                 <div className="pt-2 max-w-sm space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-mono text-[#52525b] tabular-nums">
                     <span>
-                      {inspectedCount === totalStudiesCount
-                        ? 'Full Portfolio Explored ✓'
-                        : 'Commission Discovery'}
+                      {inspectedCount >= totalStudiesCount
+                        ? 'Spotlight Complete ✓'
+                        : 'Case Study Review'}
                     </span>
                     <span className={inspectedCount > 0 ? 'text-[#ff4d00] font-semibold' : 'text-[#71717a]'}>
-                      {inspectedCount} / {totalStudiesCount} Explored
+                      {Math.min(inspectedCount, totalStudiesCount)} / {totalStudiesCount} Inspected
                     </span>
                   </div>
                   <div className="h-[2px] w-full bg-black/10 overflow-hidden">
                     <div
                       className="h-full origin-left bg-[#ff4d00] transition-transform duration-500 ease-out"
-                      style={{ transform: `scaleX(${Math.max(0.05, inspectedCount / totalStudiesCount)})` }}
+                      style={{ transform: `scaleX(${Math.max(0.05, Math.min(1, inspectedCount / totalStudiesCount))})` }}
                     />
                   </div>
                 </div>
@@ -1121,11 +1167,11 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto max-w-full">
                 <div className="flex flex-wrap items-center gap-1 p-1 bg-white rounded-full border border-black/10 max-w-full">
                   {[
-                    { id: 'all', label: 'All Works (9)' },
-                    { id: 'product_ar', label: 'AR & Product' },
-                    { id: 'global_civic', label: 'Global & Civic' },
-                    { id: 'editorial_ppa', label: 'Editorial & PPA' },
-                    { id: 'brand_motion', label: 'Brand & Motion' },
+                    { id: 'lead_5', label: 'Lead Focus (5)' },
+                    { id: 'all', label: `All Works (${FEATURED_CASE_STUDIES.length})` },
+                    { id: 'product_ar', label: 'HeartNeuro & AR' },
+                    { id: 'global_civic', label: 'Commonwealth & TfL' },
+                    { id: 'editorial_ppa', label: 'Geoscientist & Scope' },
                   ].map(tab => (
                     <button
                       key={tab.id}
@@ -1444,7 +1490,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[1])}
+                    onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
                     className="w-full py-2.5 px-4 rounded-full border border-black/15 bg-[#f8f8f6] hover:bg-[#0a0a0b] hover:text-white text-xs font-semibold text-[#0a0a0b] inline-flex items-center justify-between transition-colors cursor-pointer"
                   >
                     <span>Inspect Live App UI Screens</span>
@@ -2097,7 +2143,30 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 ))}
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-4">
+                {activeCaseStudy.uxChallenge && activeCaseStudy.uxProcess && activeCaseStudy.uxOutcome && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-xl bg-[#f8f8f6] border border-black/10 space-y-1">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#71717a] font-semibold">
+                        01 · Challenge
+                      </div>
+                      <p className="text-xs text-[#3f3f46] leading-relaxed">{activeCaseStudy.uxChallenge}</p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[#fff6f2] border border-[#ff4d00]/25 space-y-1">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#ff4d00] font-semibold">
+                        02 · Lead UX Approach
+                      </div>
+                      <p className="text-xs text-[#3f3f46] leading-relaxed">{activeCaseStudy.uxProcess}</p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-600/25 space-y-1">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 font-semibold">
+                        03 · Outcome
+                      </div>
+                      <p className="text-xs text-[#3f3f46] leading-relaxed">{activeCaseStudy.uxOutcome}</p>
+                    </div>
+                  </div>
+                )}
+
                 <p className="text-sm text-[#3f3f46] leading-relaxed">{activeCaseStudy.summary}</p>
                 <ul className="space-y-2 pt-2 border-t border-black/10 text-sm text-[#52525b]">
                   {activeCaseStudy.highlights.map((h, i) => (
@@ -2142,21 +2211,53 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </button>
               </div>
 
-              {activeCaseStudy.externalUrl && (
-                <a
-                  href={activeCaseStudy.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                >
-                  {activeCaseStudy.videoUrl || activeCaseStudy.previewEmbedUrl ? (
-                    <Play className="w-3.5 h-3.5" />
-                  ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                {onSkipToPortfolio && (
+                  <button
+                    type="button"
+                    data-skip-trap="true"
+                    onClick={() => {
+                      const targetId = activeCaseStudy.portfolioProjectId;
+                      setActiveCaseStudy(null);
+                      onSkipToPortfolio(targetId);
+                    }}
+                    className="px-4 py-2 rounded-full border border-black/20 bg-white hover:bg-[#ff4d00] hover:border-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  >
                     <Sparkles className="w-3.5 h-3.5" />
-                  )}
-                  <span>Open Live Deliverable</span>
-                </a>
-              )}
+                    <span>Inspect Full Interactive Case Study →</span>
+                  </button>
+                )}
+
+                {activeCaseStudy.secondaryExternalUrl && (
+                  <a
+                    href={activeCaseStudy.secondaryExternalUrl.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-skip-trap="true"
+                    className="px-4 py-2 rounded-full border border-black/15 bg-white hover:border-[#ff4d00] text-[#0a0a0b] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5 text-[#ff4d00]" />
+                    <span>{activeCaseStudy.secondaryExternalUrl.label}</span>
+                  </a>
+                )}
+
+                {activeCaseStudy.externalUrl && (
+                  <a
+                    href={activeCaseStudy.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-skip-trap="true"
+                    className="px-4 py-2 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    {activeCaseStudy.videoUrl || activeCaseStudy.previewEmbedUrl ? (
+                      <Play className="w-3.5 h-3.5" />
+                    ) : (
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    )}
+                    <span>Open Live Deliverable</span>
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>

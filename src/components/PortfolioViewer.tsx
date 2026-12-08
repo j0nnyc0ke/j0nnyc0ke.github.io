@@ -45,6 +45,7 @@ interface Props {
   onOpen3DStage: () => void;
   onOpenCV: () => void;
   onOpenAssetManager?: () => void;
+  onBowOutUnlock?: () => void;
   highScore: number;
   isEarned?: boolean;
   score?: number;
@@ -62,6 +63,7 @@ export const PortfolioViewer: React.FC<Props> = ({
   onOpen3DStage,
   onOpenCV,
   onOpenAssetManager,
+  onBowOutUnlock,
   isEarned = false,
   score = 0,
   requiredScore = 300,
@@ -70,9 +72,9 @@ export const PortfolioViewer: React.FC<Props> = ({
   onNavigateToGame,
 }) => {
   const [activeTab, setActiveTab] = useState<string>(
-    selectedProjectId || PORTFOLIO_PROJECTS[0].id
+    selectedProjectId || PORTFOLIO_PROJECTS.find(p => p.isLeadShowcase)?.id || PORTFOLIO_PROJECTS[0].id
   );
-  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('lead_curated');
   const [navDirection, setNavDirection] = useState<number>(0);
   const [embeddedPreview, setEmbeddedPreview] = useState<{ url: string; title: string } | null>(
     null
@@ -84,16 +86,21 @@ export const PortfolioViewer: React.FC<Props> = ({
   const [sensoryMode, setSensoryMode] = useState<'soft' | 'calm' | 'standard'>('soft');
   const [activeIntentBadge, setActiveIntentBadge] = useState<string>('Detailed Discussions');
 
+  const leadCount = PORTFOLIO_PROJECTS.filter(p => p.isLeadShowcase).length;
+
   const categories = [
-    { id: 'all', label: 'All Works' },
-    { id: 'Diplomacy & Global Public Service', label: 'Diplomacy & Royal Assemblies' },
-    { id: 'Scientific Publishing & Editorial Systems', label: 'Scientific Publishing' },
-    { id: 'Augmented Reality & Award-Winning Publishing', label: 'AR & Motion' },
-    { id: 'Sensory-Conscious Product Architecture', label: 'Sensory & Inclusive UX' },
+    { id: 'lead_curated', label: `Lead UI/UX Focus (${leadCount})` },
+    { id: 'all', label: `All Works (${PORTFOLIO_PROJECTS.length})` },
+    { id: 'Sensory-Conscious Product Architecture', label: 'HeartNeuro UX' },
+    { id: 'Augmented Reality & Healthcare UX', label: 'Dietetics · One Blue Dot' },
+    { id: 'Diplomacy & Global Public Service', label: 'Commonwealth Says No More!' },
+    { id: 'Public Transit & Accessible Documents', label: 'TfL · On Route' },
+    { id: 'Scientific Publishing & Editorial Systems', label: 'Geoscientist PPA' },
   ];
 
   const filteredProjects = PORTFOLIO_PROJECTS.filter(p => {
     if (filterCategory === 'all') return true;
+    if (filterCategory === 'lead_curated') return p.isLeadShowcase === true;
     return p.category === filterCategory;
   });
 
@@ -135,6 +142,7 @@ export const PortfolioViewer: React.FC<Props> = ({
     setFilterCategory(catId);
     const newFiltered = PORTFOLIO_PROJECTS.filter(p => {
       if (catId === 'all') return true;
+      if (catId === 'lead_curated') return p.isLeadShowcase === true;
       return p.category === catId;
     });
     if (newFiltered.length > 0 && !newFiltered.some(p => p.id === activeTab)) {
@@ -148,7 +156,12 @@ export const PortfolioViewer: React.FC<Props> = ({
   useEffect(() => {
     if (selectedProjectId && selectedProjectId !== activeTab) {
       const targetProj = PORTFOLIO_PROJECTS.find(p => p.id === selectedProjectId);
-      if (targetProj && filterCategory !== 'all' && targetProj.category !== filterCategory) {
+      if (
+        targetProj &&
+        filterCategory !== 'all' &&
+        !(filterCategory === 'lead_curated' && targetProj.isLeadShowcase) &&
+        targetProj.category !== filterCategory
+      ) {
         setFilterCategory('all');
       }
       const curIdx = filteredProjects.findIndex(p => p.id === activeTab);
@@ -302,7 +315,18 @@ export const PortfolioViewer: React.FC<Props> = ({
             </button>
           </div>
 
-          <div className="flex items-center justify-center">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {onBowOutUnlock && (
+              <button
+                id="portfolio-bow-out-unlock-btn"
+                type="button"
+                onClick={onBowOutUnlock}
+                className="px-6 py-3 rounded-full bg-[#ff4d00] hover:bg-white text-white hover:text-[#0a0a0b] font-semibold text-xs flex items-center gap-2 transition cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Bow Out · Skip Arcade &amp; View 5 Case Studies</span>
+              </button>
+            )}
             <button
               id="portfolio-play-to-earn-btn"
               type="button"
@@ -408,39 +432,76 @@ export const PortfolioViewer: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* PROGRESSIVE PORTFOLIO UNLOCK HUD (1/3 per Unique Game Played) */}
-      <div className="mb-6 p-5 rounded-3xl bg-[#0c0c10] border border-white/10 flex flex-col gap-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-[#ff4d00]/15 border border-[#ff4d00]/30 flex items-center justify-center text-[#ff4d00] shrink-0">
-              <Trophy className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-architectural-display font-bold text-white">
-                <span>
-                  Arcade Progression: {Math.min(3, playedGames.length)}/3 Archive Access
-                </span>
-                <span className="font-mono text-[11px] text-[#ff4d00]">
-                  · {Math.min(3, playedGames.length) >= 3 ? '100% Unlocked' : `${Math.round((Math.min(3, playedGames.length) / 3) * 100)}% Unlocked`}
-                </span>
+      {/* PROGRESSIVE PORTFOLIO UNLOCK HUD (1/3 per Unique Game Played or Fast-Track Unlocked) */}
+      {(() => {
+        const isFastTrackUnlocked =
+          unlockedProjectIds.length >= PORTFOLIO_PROJECTS.length && playedGames.length < 3;
+        return (
+          <div className="mb-6 p-5 rounded-3xl bg-[#0c0c10] border border-white/10 flex flex-col gap-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-2xl bg-[#ff4d00]/15 border border-[#ff4d00]/30 flex items-center justify-center text-[#ff4d00] shrink-0">
+                  <Trophy className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-architectural-display font-bold text-white">
+                    <span>
+                      {isFastTrackUnlocked
+                        ? 'Interview Fast-Track: Full Archive Active'
+                        : `Arcade Progression: ${Math.min(3, playedGames.length)}/3 Archive Access`}
+                    </span>
+                    <span
+                      className={`font-mono text-[11px] ${
+                        isFastTrackUnlocked || Math.min(3, playedGames.length) >= 3
+                          ? 'text-emerald-400'
+                          : 'text-[#ff4d00]'
+                      }`}
+                    >
+                      ·{' '}
+                      {isFastTrackUnlocked || Math.min(3, playedGames.length) >= 3
+                        ? '100% Unlocked'
+                        : `${Math.round((Math.min(3, playedGames.length) / 3) * 100)}% Unlocked`}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400">
+                    {isFastTrackUnlocked
+                      ? `All ${PORTFOLIO_PROJECTS.length} case studies unlocked for rapid review — Lead UI/UX Spotlight filtered to top 5.`
+                      : `Each unique arcade engine unlocks 1/3 of verified case studies (${unlockedProjectIds.length} of ${PORTFOLIO_PROJECTS.length} live).`}
+                  </p>
+                </div>
               </div>
-              <p className="text-[11px] text-zinc-400">
-                Each unique arcade engine unlocks 1/3 of verified case studies ({unlockedProjectIds.length} of {PORTFOLIO_PROJECTS.length} live).
-              </p>
+
+              <div className="font-mono text-xs text-zinc-400 tabular-nums">
+                Engines Cleared: <strong className="text-white">{playedGames.length}</strong> / 3
+              </div>
             </div>
-          </div>
 
-          <div className="font-mono text-xs text-zinc-400 tabular-nums">
-            Engines Cleared: <strong className="text-white">{playedGames.length}</strong> / 3
-          </div>
-        </div>
-
-        {/* 3-Stage Segmented Progress Hairline */}
-        <div className="w-full grid grid-cols-3 gap-2">
-          <div className={`h-1.5 rounded-full transition-all duration-500 ${playedGames.length >= 1 ? 'bg-[#ff4d00]' : 'bg-white/10'}`} />
-          <div className={`h-1.5 rounded-full transition-all duration-500 ${playedGames.length >= 2 ? 'bg-[#ff8c42]' : 'bg-white/10'}`} />
-          <div className={`h-1.5 rounded-full transition-all duration-500 ${playedGames.length >= 3 ? 'bg-emerald-400' : 'bg-white/10'}`} />
-        </div>
+            {/* 3-Stage Segmented Progress Hairline */}
+            <div className="w-full grid grid-cols-3 gap-2">
+              <div
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  isFastTrackUnlocked
+                    ? 'bg-emerald-400'
+                    : playedGames.length >= 1
+                    ? 'bg-[#ff4d00]'
+                    : 'bg-white/10'
+                }`}
+              />
+              <div
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  isFastTrackUnlocked
+                    ? 'bg-emerald-400'
+                    : playedGames.length >= 2
+                    ? 'bg-[#ff8c42]'
+                    : 'bg-white/10'
+                }`}
+              />
+              <div
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  isFastTrackUnlocked || playedGames.length >= 3 ? 'bg-emerald-400' : 'bg-white/10'
+                }`}
+              />
+            </div>
 
         {/* Interactive 4 Games Quick-Nav */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
@@ -511,6 +572,8 @@ export const PortfolioViewer: React.FC<Props> = ({
           </button>
         </div>
       </div>
+        );
+      })()}
 
       {/* Architectural Filter Bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
@@ -706,7 +769,7 @@ export const PortfolioViewer: React.FC<Props> = ({
                   <div className="border-b border-white/10 pb-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px] font-mono">
                       <span className="uppercase tracking-wider text-[#ff4d00] font-semibold">
-                        {activeProject.category}
+                        {activeProject.isLeadShowcase ? `Lead UI/UX Focus · ${activeProject.category}` : activeProject.category}
                       </span>
                       <span className="text-zinc-400">
                         {activeProject.timeframe}
@@ -716,12 +779,54 @@ export const PortfolioViewer: React.FC<Props> = ({
                       {activeProject.title}
                     </h2>
                     <p className="text-xs sm:text-sm text-zinc-300 font-medium mt-1">
-                      {activeProject.organisation}
+                      {activeProject.leadCaseStudy?.roleScope || activeProject.organisation}
                     </p>
                     <p className="text-xs text-zinc-400 mt-2 italic leading-relaxed">
                       {activeProject.subtitle}
                     </p>
                   </div>
+
+                  {/* Key Studio Case Study Mockup Visual Banner */}
+                  {activeProject.mockupImage && (
+                    <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#08080b] aspect-[16/9] relative">
+                      <img
+                        src={activeProject.mockupImage}
+                        alt={`${activeProject.title} UI/UX Case Study Mockup`}
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
+
+                  {/* Lead UX Case Study Framework: Challenge · Approach · Outcome */}
+                  {activeProject.leadCaseStudy && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div className="p-4 rounded-2xl bg-[#08080b] border border-white/10 space-y-1.5">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                          01 · The Challenge
+                        </div>
+                        <p className="text-xs text-zinc-200 leading-relaxed">
+                          {activeProject.leadCaseStudy.challenge}
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-[#08080b] border border-[#ff4d00]/35 space-y-1.5">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-[#ff4d00]">
+                          02 · Lead UX Approach
+                        </div>
+                        <p className="text-xs text-zinc-200 leading-relaxed">
+                          {activeProject.leadCaseStudy.uxApproach}
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-[#08080b] border border-emerald-500/30 space-y-1.5">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+                          03 · Verified Outcome
+                        </div>
+                        <p className="text-xs text-zinc-200 leading-relaxed">
+                          {activeProject.leadCaseStudy.outcome}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Key Metrics Hairline Strip */}
                   {activeProject.metrics && (
@@ -855,7 +960,23 @@ export const PortfolioViewer: React.FC<Props> = ({
                       <p className="text-xs text-zinc-300 leading-relaxed">
                         Authored responsive HTML email editions for ocean action working groups and collaborated on global human rights initiatives:
                       </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                        <a
+                          href="https://mailchi.mp/0662d2c86c3c/commonwealth-blue-charter-newsletter-issue-5421570?e=%5bUNIQID%5d"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-4 rounded-xl bg-[#0c0c10] hover:bg-white/[0.04] border border-white/10 hover:border-[#ff4d00]/60 text-zinc-200 transition flex items-center justify-between group"
+                        >
+                          <div>
+                            <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#ff4d00]">
+                              Responsive HTML · Dec 2023
+                            </div>
+                            <div className="text-xs font-bold text-white mt-1">Blue Charter · Issue 15</div>
+                            <div className="text-[11px] text-zinc-400 mt-1">COP28 Ocean Action Edition</div>
+                          </div>
+                          <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-[#ff4d00] group-hover:translate-x-0.5 transition shrink-0" />
+                        </a>
+
                         <a
                           href="https://mailchi.mp/78e00ecd00e9/commonwealth-blue-charter-newsletter-issue-5409973?e=%5BUNIQID%5D"
                           target="_blank"
@@ -864,10 +985,10 @@ export const PortfolioViewer: React.FC<Props> = ({
                         >
                           <div>
                             <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#ff4d00]">
-                              Responsive HTML Newsletter
+                              Responsive HTML · Sep 2023
                             </div>
-                            <div className="text-xs font-bold text-white mt-1">Blue Charter (Issue 5409973)</div>
-                            <div className="text-[11px] text-zinc-400 mt-1">Direct Mailchimp Digital Broadcast</div>
+                            <div className="text-xs font-bold text-white mt-1">Blue Charter · Issue 14</div>
+                            <div className="text-[11px] text-zinc-400 mt-1">Archive Broadcast (5409973)</div>
                           </div>
                           <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-[#ff4d00] group-hover:translate-x-0.5 transition shrink-0" />
                         </a>
@@ -882,8 +1003,8 @@ export const PortfolioViewer: React.FC<Props> = ({
                             <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#ff4d00]">
                               Global Advocacy
                             </div>
-                            <div className="text-xs font-bold text-white mt-1">Commonwealth Says NO MORE</div>
-                            <div className="text-[11px] text-zinc-400 mt-1">Domestic Violence Campaign (56 Nations)</div>
+                            <div className="text-xs font-bold text-white mt-1">Commonwealth Says NO MORE!</div>
+                            <div className="text-[11px] text-zinc-400 mt-1">56 Member Nations Campaign</div>
                           </div>
                           <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-[#ff4d00] group-hover:translate-x-0.5 transition shrink-0" />
                         </a>
@@ -910,7 +1031,7 @@ export const PortfolioViewer: React.FC<Props> = ({
                       </p>
                       <div className="flex flex-wrap items-center gap-3 pt-1">
                         <a
-                          href="https://content.tfl.gov.uk/on-route-issue-25.pdf"
+                          href="https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-5 py-2.5 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-semibold text-xs flex items-center gap-2 transition"
@@ -922,7 +1043,7 @@ export const PortfolioViewer: React.FC<Props> = ({
                           type="button"
                           onClick={() =>
                             setEmbeddedPreview({
-                              url: 'https://content.tfl.gov.uk/on-route-issue-25.pdf',
+                              url: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
                               title: 'Transport for London — On Route Magazine (Issue 25)',
                             })
                           }

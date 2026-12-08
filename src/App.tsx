@@ -265,6 +265,30 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleBowOutToPortfolio = (projectId?: string) => {
+    soundEngine.playClick();
+    setTransitionPhase('complete');
+    setEntrySiteMode('jigsaw_arcade');
+    setGatekeeperDismissed(true);
+    setShowGatekeeperModal(false);
+    setPortfolioEarned(true);
+    setCvEarned(true);
+    setUnlockedProjects(PORTFOLIO_PROJECTS.map(p => p.id));
+    try {
+      localStorage.setItem('recruiter_gatekeeper_passed', 'true');
+      localStorage.setItem('coke_portfolio_earned', 'true');
+      localStorage.setItem('coke_cv_earned', 'true');
+    } catch {}
+    if (projectId) {
+      setSelectedProjectId(projectId);
+    } else {
+      const leadFirst = PORTFOLIO_PROJECTS.find(p => p.isLeadShowcase)?.id || PORTFOLIO_PROJECTS[0].id;
+      setSelectedProjectId(leadFirst);
+    }
+    setCurrentView('portfolio');
+    window.scrollTo({ top: 0, behavior: settings.reducedMotion ? 'auto' : 'smooth' });
+  };
+
   const CLICK_TRIGGER_THRESHOLD = 3;
 
   const handleUnlockEntryAudio = () => {
@@ -376,6 +400,7 @@ export default function App() {
         <LuxuryWhiteCVPortfolio
           onRegisterClick={handleWhitePortfolioClick}
           onPortalEnter={handleUnlockEntryAudio}
+          onSkipToPortfolio={handleBowOutToPortfolio}
           reducedMotion={settings.reducedMotion}
         />
       ) : (
@@ -406,7 +431,7 @@ export default function App() {
 
       {/* ARCHITECTURAL 3-ZONE DARK HEADER (Mirrors Intro Page Grammar) */}
       <header className="sticky top-0 z-40 bg-[#070709]/92 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand Wordmark & Official Monogram */}
           <button
             id="brand-header-home-btn"
@@ -416,15 +441,15 @@ export default function App() {
               setCurrentView('3d');
               window.scrollTo({ top: 0, behavior: settings.reducedMotion ? 'auto' : 'smooth' });
             }}
-            className="group flex items-center gap-3 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff4d00]"
+            className="group flex items-center gap-2 sm:gap-3 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff4d00]"
           >
             <img
               src="./image.png?v=3"
               alt="JC Logo"
-              className="w-6 h-8 sm:w-7 sm:h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className="w-5 h-7 sm:w-7 sm:h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
               referrerPolicy="no-referrer"
             />
-            <span className="font-architectural-display text-base sm:text-xl font-extrabold tracking-[-0.03em] text-white group-hover:text-[#ff4d00] transition-colors whitespace-nowrap shrink-0">
+            <span className="font-architectural-display text-sm sm:text-xl font-extrabold tracking-[-0.03em] text-white group-hover:text-[#ff4d00] transition-colors whitespace-nowrap shrink-0">
               jonnycoke.com
             </span>
           </button>
@@ -503,7 +528,7 @@ export default function App() {
           </nav>
 
           {/* Zone 3: Right Studio Controls & Primary CTA */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               id="header-recruiter-gatekeeper-btn"
               type="button"
@@ -511,7 +536,7 @@ export default function App() {
                 soundEngine.playSawClank();
                 setShowGatekeeperModal(true);
               }}
-              className="px-2.5 sm:px-3 py-2 rounded-full bg-white/[0.04] hover:bg-red-950/70 border border-white/10 hover:border-red-600/60 text-zinc-300 hover:text-white transition flex items-center gap-1.5 text-xs font-mono cursor-pointer"
+              className="p-1.5 sm:px-3 sm:py-2 rounded-full bg-white/[0.04] hover:bg-red-950/70 border border-white/10 hover:border-red-600/60 text-zinc-300 hover:text-white transition flex items-center gap-1.5 text-xs font-mono cursor-pointer"
               title="Reverse-Recruiter Chamber (Jigsaw Gatekeeper)"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-[#ff4d00]" />
@@ -522,7 +547,7 @@ export default function App() {
               id="header-leaderboard-btn"
               type="button"
               onClick={() => setShowLeaderboard(true)}
-              className="p-2 sm:px-3 sm:py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition flex items-center gap-1.5 text-xs font-mono cursor-pointer"
+              className="p-1.5 sm:px-3 sm:py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition flex items-center gap-1.5 text-xs font-mono cursor-pointer"
               title="Arcade Hall of Fame"
             >
               <Trophy className="w-3.5 h-3.5 text-[#ff4d00]" />
@@ -538,7 +563,7 @@ export default function App() {
                 const muted = soundEngine.toggleMute();
                 handleUpdateSettings({ soundEnabled: !muted });
               }}
-              className="p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
               title={settings.soundEnabled ? 'Mute Audio' : 'Unmute Audio'}
               aria-label={settings.soundEnabled ? 'Mute Audio' : 'Unmute Audio'}
             >
@@ -553,7 +578,7 @@ export default function App() {
               id="header-settings-toggle-btn"
               type="button"
               onClick={() => setShowSettingsMenu(!showSettingsMenu)}
-              className="p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
               title="Accessibility & Display Settings"
               aria-label="Accessibility & Display Settings"
             >
@@ -789,14 +814,11 @@ export default function App() {
 
                       <button
                         type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          handleOpenPortfolioWithProject();
-                        }}
+                        onClick={() => handleBowOutToPortfolio()}
                         className="px-5 py-3 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#ff4d00] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                       >
                         <Briefcase className="w-3.5 h-3.5 text-[#ff4d00]" />
-                        <span>Open Case Studies</span>
+                        <span>Bow Out · Skip to 5 Case Studies</span>
                       </button>
                     </div>
                   </div>
@@ -1086,6 +1108,7 @@ export default function App() {
               onBackToGame={() => setCurrentView('3d')}
               onOpen3DStage={() => setCurrentView('3d')}
               onOpenCV={handleOpenCV}
+              onBowOutUnlock={() => handleBowOutToPortfolio()}
               highScore={topScore}
               isEarned={portfolioEarned}
               score={Math.max(currentScore, topScore)}
@@ -1311,6 +1334,7 @@ export default function App() {
       {(!gatekeeperDismissed || showGatekeeperModal) && (
         <RecruiterIntroGatekeeper
           reducedMotion={settings.reducedMotion}
+          onSkipToPortfolio={() => handleBowOutToPortfolio()}
           onComplete={() => {
             setGatekeeperDismissed(true);
             setShowGatekeeperModal(false);
@@ -1445,6 +1469,7 @@ export default function App() {
           setCountdownSeconds(0);
           setTransitionPhase('static_burst');
         }}
+        onSkipToPortfolio={() => handleBowOutToPortfolio()}
         reducedMotion={settings.reducedMotion}
       />
     </>

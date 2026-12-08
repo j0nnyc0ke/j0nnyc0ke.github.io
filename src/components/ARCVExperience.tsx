@@ -326,14 +326,14 @@ export const ARCVExperience: React.FC<ARCVExperienceProps> = ({
       icon: Zap,
     },
     {
-      id: 'motorsport',
-      title: 'Motorsport Network (Autosport / F1)',
-      role: 'Marketing Graphic Designer',
-      years: '2019',
-      highlight: 'National direct-response campaigns, animated MPUs, social assets, conversion testing for top racing media brands.',
-      metrics: 'F1 / Autosport · High Conversion · Dynamic MPUs',
-      projectId: 'motorsport-network',
-      icon: Crosshair,
+      id: 'dietetics',
+      title: 'Dietetics Today · BDA & One Blue Dot',
+      role: 'AR Editorial & UX Systems Designer',
+      years: '2018–2019',
+      highlight: 'Pioneered the UK membership & trade union sector’s first AR-enabled magazine with Blippar, linking physical covers to One Blue Dot sustainability science.',
+      metrics: '1st in UK Sector · One Blue Dot · Blippar AR',
+      projectId: 'dietetics-today',
+      icon: Sparkles,
     },
   ];
 

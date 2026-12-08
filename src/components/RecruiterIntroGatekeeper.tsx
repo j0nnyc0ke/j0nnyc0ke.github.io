@@ -34,12 +34,14 @@ import {
 interface RecruiterIntroGatekeeperProps {
   onComplete: () => void;
   onDismissWithoutPassing?: () => void;
+  onSkipToPortfolio?: () => void;
   reducedMotion?: boolean;
 }
 
 export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> = ({
   onComplete,
   onDismissWithoutPassing,
+  onSkipToPortfolio,
   reducedMotion = false,
 }) => {
   // Audio tape state
@@ -931,6 +933,21 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                   {formatTime(timeLeft)}
                 </div>
               </div>
+              {onSkipToPortfolio && (
+                <button
+                  id="saw-bow-out-skip-header-btn"
+                  type="button"
+                  onClick={() => {
+                    stopVoice();
+                    stopMoonlightSonata();
+                    soundEngine.playClick();
+                    onSkipToPortfolio();
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-mono font-bold text-[11px] transition cursor-pointer whitespace-nowrap"
+                >
+                  Bow Out · Skip to Portfolio →
+                </button>
+              )}
               {onDismissWithoutPassing && (
                 <button
                   id="saw-close-chamber-btn"
@@ -1581,19 +1598,37 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
             )}
           </div>
 
-          <button
-            id="saw-enter-site-btn"
-            disabled={!clearanceGranted}
-            onClick={handleEnterPlatform}
-            className={`px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition ${
-              clearanceGranted
-                ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-lg shadow-emerald-500/30 cursor-pointer'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
-            }`}
-          >
-            <span>Enter Arcade &amp; Portfolio</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onSkipToPortfolio && (
+              <button
+                id="saw-bow-out-skip-footer-btn"
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  stopMoonlightSonata();
+                  soundEngine.playClick();
+                  onSkipToPortfolio();
+                }}
+                className="px-4 py-3 rounded-xl bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-bold text-xs font-mono transition flex items-center gap-2 cursor-pointer"
+              >
+                <span>Bow Out · Skip to 5 Case Studies</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              id="saw-enter-site-btn"
+              disabled={!clearanceGranted}
+              onClick={handleEnterPlatform}
+              className={`px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition ${
+                clearanceGranted
+                  ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-lg shadow-emerald-500/30 cursor-pointer'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
+              }`}
+            >
+              <span>Enter Arcade &amp; Portfolio</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1744,8 +1779,8 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                   <div className="relative flex flex-col items-center justify-center w-full">
                     <img
                       src={
-                        inspectingArtifact.id === 'msn-racing-campaign'
-                          ? (inspectingArtifact.imageUrl || './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png')
+                        inspectingArtifact.id === 'tfl-onroute-25'
+                          ? (inspectingArtifact.imageUrl || './assets/tfl/onroute_25_cover.png')
                           : inspectingArtifact.id === 'brent-shisha-campaign'
                           ? (shishaPreviewPage === 2
                               ? './assets/aistudio/shisha_campaign_p2.png'
@@ -1843,20 +1878,26 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                       </div>
                     )}
 
-                    {inspectingArtifact.id === 'msn-racing-campaign' && (
-                      <div className="w-full mt-3 p-2.5 rounded-lg bg-[#0b1222] border border-red-900/40 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                    {inspectingArtifact.id === 'tfl-onroute-25' && (
+                      <div className="w-full mt-3 p-2.5 rounded-lg bg-[#0b1222] border border-emerald-900/40 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-700/60 font-bold text-[10px]">
-                            MSN-3.PNG AUTOSPORT PRESS
+                          <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-bold text-[10px]">
+                            TFL ON ROUTE · ISSUE 25
                           </span>
                           <span className="text-[11px] text-slate-300">
-                            &ldquo;Just In Time For Father’s Day // Try 6 Issues for £6&rdquo;
+                            WCAG-Tagged Accessible Publication · Taxi &amp; Private Hire
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-md bg-red-950/80 border border-red-700/60 text-red-300 text-[10px] font-mono font-bold">
-                            VERIFIED PRINT SPEC
-                          </span>
+                          <a
+                            href="https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1.5 rounded-md bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/40 text-amber-200 text-[10px] font-mono flex items-center gap-1.5 transition"
+                          >
+                            <FileText className="w-3 h-3 text-amber-400" />
+                            <span>Open Official TfL Issue #25 PDF</span>
+                          </a>
                         </div>
                       </div>
                     )}
@@ -1882,9 +1923,9 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                     7904_Shisha_Leaflet_A5_v12_0497d3ed.pdf
                   </span>
                 )}
-                {inspectingArtifact.id === 'msn-racing-campaign' && (
+                {inspectingArtifact.id === 'tfl-onroute-25' && (
                   <span className="text-slate-300">
-                    archive_extracted/Motorsport Network/msn-3.png
+                    Transport for London · On Route Issue 25 (Accessible Tagged PDF)
                   </span>
                 )}
                 {inspectingArtifact.id === 'dt-ar-cover' && (

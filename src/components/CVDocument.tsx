@@ -501,7 +501,7 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
                   type="button"
                   onClick={() =>
                     setEmbeddedPreview({
-                      url: 'https://content.tfl.gov.uk/on-route-issue-25.pdf',
+                      url: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
                       title: 'Transport for London — On Route Magazine (Issue 25)',
                     })
                   }
@@ -555,34 +555,19 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
                 <div>
                   <span className="font-architectural-display text-sm sm:text-base font-bold text-white print:text-black">
-                    Marketing Graphic Designer
+                    Marketing Designer (Subscriptions Department)
                   </span>
                   <span className="text-xs text-[#ff4d00] print:text-neutral-700 font-semibold sm:ml-2 block sm:inline">
-                    Motorsport Network (Autosport / F1) – Richmond upon Thames
+                    Motorsport Network – Richmond upon Thames
                   </span>
                 </div>
                 <span className="text-xs font-mono text-zinc-400 print:text-neutral-600 tabular-nums">
                   May 2019 – Nov 2019
                 </span>
               </div>
-              <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed mb-3">
-                Digital and print marketing collateral, animated advertising banners (MPUs), social media assets, digital adverts, print adverts, and A/B conversion testing for global racing media brands.
+              <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed">
+                Produced digital and print subscription marketing collateral, animated display banners (MPUs), and campaign acquisition assets within the Subscriptions Department, collaborating across internal teams.
               </p>
-              <div className="flex flex-wrap gap-2 text-[11px] print:hidden">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEmbeddedPreview({
-                      url: './assets/aistudio/archive_extracted/Motorsport Network/msn-3.png',
-                      title: 'Motorsport Network (Autosport / F1) Marketing Deliverables',
-                    })
-                  }
-                  className="px-3.5 py-1.5 rounded-full bg-[#08080b] hover:bg-white/[0.08] text-zinc-300 hover:text-white border border-white/10 transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Monitor className="w-3 h-3 text-[#ff4d00]" />
-                  Motorsport Network Autosport Press Asset
-                </button>
-              </div>
             </div>
 
             {/* Role 8 - Century One AR Pioneer */}

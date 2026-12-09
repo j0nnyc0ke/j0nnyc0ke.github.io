@@ -233,29 +233,29 @@ const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
     role: 'Lead Graphic & Accessibility UX Designer',
     awardNote: 'WCAG 2.1 Tagged PDF Lead',
     summary:
-      'Sole Lead Designer for Issue 25 of TfL’s official Taxi & Private Hire publication—engineering a strictly WCAG-compliant 32-page tagged digital reader PDF alongside Metro commuter newspaper spreads.',
+      'Authored the Green Zone EV editorial spreads (pages 22, 25 & 30) for Issue 25 of TfL’s official Taxi & Private Hire publication—engineering WCAG-compliant tagged digital layouts alongside Metro commuter newspaper spreads.',
     uxChallenge:
-      'Make a 32-page operational regulatory transit journal effortless for screen readers, low-vision drivers, and rapid mobile reading.',
+      'Present dense EV transition metrics, rapid Fulham Road charging hub features, and retouched cab imagery (pp. 22, 25 & 30) for screen readers and mobile reading.',
     uxProcess:
-      'Built full semantic PDF tag trees, logical keyboard/screen-reader reading order, and verified high-contrast Johnston typography.',
+      'Crafted custom "ONRO UT3" plate retouching, torn-paper collage, EV infographics, and full WCAG semantic PDF tag trees.',
     uxOutcome:
-      'Delivered a benchmark public-sector WCAG 2.1 publication plus national Metro newspaper spreads reaching 1M+ daily commuters.',
+      'Published via official TfL API infrastructure as a benchmark public-sector WCAG 2.1 publication plus Metro newspaper spreads reaching 1M+ daily commuters.',
     imageUrl: LEAD_MOCKUP_IMAGES.tfl,
     externalUrl: 'https://tfl.gov.uk/api/document/onrouteissue25.file?id=39f28cae-b1e2-48bd-9580-0eb6e77e83cd&type=document',
     gallerySlides: [
-      { label: 'Accessible Digital & Print UX Mockup', imageUrl: LEAD_MOCKUP_IMAGES.tfl },
-      { label: 'On Route Issue 25 Front Cover', imageUrl: './assets/tfl/onroute_25_cover.png' },
-      { label: 'Assistance Dogs Accessible Guide', imageUrl: './assets/tfl/onroute_25_assistance_dogs.png' },
-      { label: 'Highlights & Navigation Grid', imageUrl: './assets/tfl/onroute_25_highlights.png' },
+      { label: 'Green Zone Editorial Mockup (pp. 22, 25, 30)', imageUrl: LEAD_MOCKUP_IMAGES.tfl },
+      { label: 'Page 22 · Powering Up Electric Vehicles', imageUrl: './assets/tfl/onroute_25_p22.png' },
+      { label: 'Page 25 · Looking to 2030 EV Infrastructure', imageUrl: './assets/tfl/onroute_25_p25.png' },
+      { label: 'Page 30 · Powering Up the Fulham Road', imageUrl: './assets/tfl/onroute_25_p30.png' },
     ],
     metrics: [
       { value: 'WCAG 2.1', label: 'Tagged PDF Spec' },
       { value: '1M+ Daily', label: 'Commuter Reach' },
-      { value: '32 Pages', label: 'Issue 25 Lead' },
+      { value: 'pp. 22, 25, 30', label: 'Green Zone EV Lead' },
     ],
     tagsLine: 'Accessible PDF UX · Johnston Typeface · Public Transit',
     highlights: [
-      'Engineered semantic screen-reader tag trees and verified contrast across 32 dense operational pages.',
+      'Authored Green Zone EV editorial spreads (pp. 22, 25 & 30) with custom retouching and semantic screen-reader tag trees.',
       'Designed full-page Metro commuter spreads reaching Greater London transit passengers.',
       'Upheld Transport for London’s iconic wayfinding legibility and typographic precision.',
     ],

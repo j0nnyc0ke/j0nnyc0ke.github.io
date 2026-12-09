@@ -1780,7 +1780,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                     <img
                       src={
                         inspectingArtifact.id === 'tfl-onroute-25'
-                          ? (inspectingArtifact.imageUrl || './assets/tfl/onroute_25_cover.png')
+                          ? (inspectingArtifact.imageUrl || './assets/tfl/onroute_25_p22.png')
                           : inspectingArtifact.id === 'brent-shisha-campaign'
                           ? (shishaPreviewPage === 2
                               ? './assets/aistudio/shisha_campaign_p2.png'

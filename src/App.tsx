@@ -400,7 +400,7 @@ export default function App() {
         <LuxuryWhiteCVPortfolio
           onRegisterClick={handleWhitePortfolioClick}
           onPortalEnter={handleUnlockEntryAudio}
-          onSkipToPortfolio={handleBowOutToPortfolio}
+          onSkipToPortfolio={transitionPhase !== 'browsing' ? handleBowOutToPortfolio : undefined}
           reducedMotion={settings.reducedMotion}
         />
       ) : (

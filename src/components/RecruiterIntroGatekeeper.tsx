@@ -24,7 +24,7 @@ import {
 import { soundEngine } from '../game/audio';
 import { jigsawVoiceEngine } from '../game/jigsawVoiceEngine';
 import { AUTHENTIC_JONNYCOKE_IMAGES, AuthenticSubpageImage } from '../data/portfolioData';
-import { ReelToReelDeck } from './ReelToReelDeck';
+import { TalkingDigitalHead } from './TalkingDigitalHead';
 import {
   JigsawAmbientOverlay,
   JigsawPieceSvg,
@@ -44,11 +44,9 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   onSkipToPortfolio,
   reducedMotion = false,
 }) => {
-  // Audio tape state
+  // Audio voice state
   const [tapePlaying, setTapePlaying] = useState(true);
   const [tapeTranscriptIndex, setTapeTranscriptIndex] = useState(0);
-  const [tapeCounter, setTapeCounter] = useState(1);
-  const [loopIteration, setLoopIteration] = useState<number>(1);
   const transcriptIndexRef = useRef(0);
   const tapePlayingRef = useRef(true);
   const loopIterationRef = useRef<number>(1);
@@ -139,14 +137,6 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   // Keep tapePlayingRef synchronized
   useEffect(() => {
     tapePlayingRef.current = tapePlaying;
-  }, [tapePlaying]);
-
-  useEffect(() => {
-    if (!tapePlaying) return;
-    const interval = setInterval(() => {
-      setTapeCounter(c => c + 1);
-    }, 1000);
-    return () => clearInterval(interval);
   }, [tapePlaying]);
 
   // Active Tab: 'saw_trials' | 'ats_canisters'
@@ -374,7 +364,6 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
         }, 380); // Tense, menacing cadence between lines
       } else if (loopIterationRef.current < 2 && tapePlayingRef.current) {
         loopIterationRef.current += 1;
-        setLoopIteration(loopIterationRef.current);
         soundEngine.playSawTapeHiss();
         speechTimeoutRef.current = setTimeout(() => {
           if (!tapePlayingRef.current) return;
@@ -475,7 +464,6 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
             }, 380);
           } else if (loopIterationRef.current < 2 && tapePlayingRef.current) {
             loopIterationRef.current += 1;
-            setLoopIteration(loopIterationRef.current);
             speechTimeoutRef.current = setTimeout(() => {
               if (!tapePlayingRef.current) return;
               transcriptIndexRef.current = 0;
@@ -503,7 +491,6 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
         speakCurrentLine(nextIdx);
       } else if (loopIterationRef.current < 2 && tapePlayingRef.current && !autoplayBlocked) {
         loopIterationRef.current += 1;
-        setLoopIteration(loopIterationRef.current);
         transcriptIndexRef.current = 0;
         setTapeTranscriptIndex(0);
         speakCurrentLine(0);
@@ -627,7 +614,6 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
       playMoonlightSonata();
       if (tapeTranscriptIndex === tapeTranscriptLines.length - 1 && loopIterationRef.current >= 2) {
         loopIterationRef.current = 1;
-        setLoopIteration(1);
         transcriptIndexRef.current = 0;
         setTapeTranscriptIndex(0);
         speakCurrentLine(0);
@@ -1004,7 +990,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
           </div>
         )}
 
-        {/* COMPACT REEL-TO-REEL AUDIO DECK */}
+        {/* 3D WIREFRAME TALKING DIGITAL HEAD (Morph Shape Hero Style) */}
         <div className="bg-[#0b0f19]/75 backdrop-blur-md border border-red-950/80 rounded-2xl p-4 relative overflow-hidden shadow-xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
             <div className="flex items-center gap-2.5 text-[10px] font-mono">
@@ -1018,7 +1004,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                 }`}
               />
               <span className="font-bold text-slate-200">
-                {isSpeaking ? 'PLAYING' : tapePlaying ? 'ARMED' : 'PAUSED'}
+                {isSpeaking ? 'SPEAKING' : tapePlaying ? 'ARMED' : 'PAUSED'}
               </span>
               <span className="text-slate-500">·</span>
               <span className="text-slate-400">
@@ -1114,20 +1100,15 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
             </div>
           </div>
 
-          <ReelToReelDeck
+          <TalkingDigitalHead
             isPlaying={tapePlaying}
             isSpeaking={isSpeaking}
             speed={voiceSpeed}
-            counter={tapeCounter}
-            onTogglePlay={handleToggleTape}
-            onPrevLine={handlePrevLine}
-            onNextLine={handleNextLine}
-            onReplayLine={handleReplayCurrentLine}
-            canPrev={tapeTranscriptIndex > 0}
-            canNext={tapeTranscriptIndex < tapeTranscriptLines.length - 1}
             currentLineIndex={tapeTranscriptIndex}
             totalLines={tapeTranscriptLines.length}
-            loopIteration={loopIteration}
+            audioMuted={audioMuted}
+            reducedMotion={reducedMotion}
+            onTogglePlay={handleToggleTape}
           />
 
           {/* Single-Line Spoken Caption + Compact Line Dots */}

@@ -8,6 +8,8 @@ export class JigsawVoiceEngine {
   private loadPromises: Map<number, Promise<AudioBuffer | null>> = new Map();
   private activeSource: AudioBufferSourceNode | null = null;
   private activeGain: GainNode | null = null;
+  private activeAnalyser: AnalyserNode | null = null;
+  private analyserBins: Uint8Array<ArrayBuffer> | null = null;
   private activeHtmlAudio: HTMLAudioElement | null = null;
 
   // Moonlight Sonata Web Audio state (runs on the same unlocked AudioContext)
@@ -354,12 +356,39 @@ export class JigsawVoiceEngine {
       } catch {}
       this.activeGain = null;
     }
+    if (this.activeAnalyser) {
+      try {
+        this.activeAnalyser.disconnect();
+      } catch {}
+      this.activeAnalyser = null;
+    }
     if (this.activeHtmlAudio) {
       try {
         this.activeHtmlAudio.pause();
         this.activeHtmlAudio.currentTime = 0;
       } catch {}
       this.activeHtmlAudio = null;
+    }
+  }
+
+  /**
+   * Returns normalized real-time vocal speech energy [0..1] when Web Audio playback is active.
+   */
+  public getSpeechAmplitude(): number {
+    if (!this.activeAnalyser || !this.analyserBins || !this.activeSource) {
+      return 0;
+    }
+    try {
+      this.activeAnalyser.getByteTimeDomainData(this.analyserBins);
+      let sumSq = 0;
+      for (let i = 0; i < this.analyserBins.length; i++) {
+        const centered = (this.analyserBins[i] - 128) / 128;
+        sumSq += centered * centered;
+      }
+      const rms = Math.sqrt(sumSq / this.analyserBins.length);
+      return Math.min(1, Math.max(0, rms * 3.4));
+    } catch {
+      return 0;
     }
   }
 
@@ -430,18 +459,27 @@ export class JigsawVoiceEngine {
           bassBoost.Q.setValueAtTime(1.2, ctx.currentTime);
           bassBoost.gain.setValueAtTime(4.0, ctx.currentTime);
 
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.62;
+          const bins = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+
           const gainNode = ctx.createGain();
           gainNode.gain.setValueAtTime(this.currentVolume, ctx.currentTime);
 
           source.connect(bassBoost);
-          bassBoost.connect(gainNode);
+          bassBoost.connect(analyser);
+          analyser.connect(gainNode);
           gainNode.connect(ctx.destination);
 
           this.activeSource = source;
+          this.activeAnalyser = analyser;
+          this.analyserBins = bins;
           this.activeGain = gainNode;
 
           source.onended = () => {
             this.activeSource = null;
+            this.activeAnalyser = null;
             this.activeGain = null;
             if (onEnded) onEnded();
           };

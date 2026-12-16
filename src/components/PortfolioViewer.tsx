@@ -1036,7 +1036,7 @@ export const PortfolioViewer: React.FC<Props> = ({
                         </span>
                       </div>
                       <p className="text-xs text-zinc-300 leading-relaxed">
-                        Sole lead designer for the landmark 32-page publication serving London&apos;s Taxi and Private Hire industry. Collaborated closely with TfL editors and an accessibility expert to ensure full public-sector WCAG accessibility compliance.
+                        Hired as lead designer for the whole of Issue 25 serving London&apos;s Taxi and Private Hire industry, working closely with the Art Director and Editor. Responsible for the overall design of individual pages and spreads as well as compiling the complete 32-page magazine to WCAG accessibility standards—curating pages 22, 25 &amp; 30 here for their typography, vector craft, and image manipulation.
                       </p>
                       <div className="flex flex-wrap items-center gap-3 pt-1">
                         <a

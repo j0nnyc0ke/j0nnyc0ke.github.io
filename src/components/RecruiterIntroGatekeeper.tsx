@@ -1870,7 +1870,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                             TFL ON ROUTE · ISSUE 25
                           </span>
                           <span className="text-[11px] text-slate-300">
-                            WCAG-Tagged Accessible Publication · Taxi &amp; Private Hire
+                            Full Issue 25 Lead · Curated pp. 22, 25, 30 for Type, Vectors &amp; Retouching
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1910,7 +1910,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                 )}
                 {inspectingArtifact.id === 'tfl-onroute-25' && (
                   <span className="text-slate-300">
-                    Transport for London · On Route Issue 25 (Accessible Tagged PDF)
+                    TfL On Route Issue 25 · Individual Page/Spread Design &amp; Full Issue Compilation (pp. 22, 25 &amp; 30)
                   </span>
                 )}
                 {inspectingArtifact.id === 'dt-ar-cover' && (

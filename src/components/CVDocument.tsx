@@ -492,8 +492,8 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
                 </span>
               </div>
               <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed mb-3">
-                Served as lead designer for Issue 25 of On Route, TfL&apos;s magazine serving London&apos;s Taxi and Private Hire trade.
-                Collaborated closely with the editor and an accessibility expert to author fully WCAG-accessible tagged PDFs.
+                Hired as lead designer for the whole Issue 25 of On Route, TfL&apos;s magazine serving London&apos;s Taxi and Private Hire trade.
+                Working closely with the Art Director and Editor, I owned the overall design of individual pages and spreads and compiled the complete magazine with WCAG-accessible PDF tagging (spotlighting typography, vectors, and image manipulation).
                 Additionally designed TfL&apos;s official travel editorial spreads for Metro commuter newspaper.
               </p>
               <div className="flex flex-wrap gap-2 text-[11px] print:hidden">

@@ -308,8 +308,7 @@ export default function App() {
       if (settings.soundEnabled) {
         soundEngine.unmute();
         soundEngine.resumeContext();
-        soundEngine.playSawBuzz();
-        soundEngine.playSawTapeHiss();
+        soundEngine.playPrecisionSurge();
       }
       setParodyMessageIndex(prev => (prev + 1) % 2);
       setCountdownSeconds(10);
@@ -335,7 +334,7 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [transitionPhase]);
 
-  // Trigger CRT static transition as soon as countdown hits 00:00
+  // Trigger architectural polarity-inversion curtain as soon as countdown hits 00:00
   useEffect(() => {
     if (
       (transitionPhase === 'countdown' || transitionPhase === 'parody_flash') &&
@@ -345,26 +344,18 @@ export default function App() {
     }
   }, [transitionPhase, countdownSeconds]);
 
-  // Execute CRT static burst and swap into Jigsaw Protocol + Arcade website
+  // Execute architectural shutter inversion & seamlessly swap into the Jigsaw Protocol chamber
   useEffect(() => {
     if (transitionPhase !== 'static_burst') return;
     if (!soundEngine.getMuted()) {
       soundEngine.resumeContext();
-      soundEngine.playSawTapeHiss();
-      soundEngine.playSawClank();
+      soundEngine.playPrecisionSurge();
     }
-    const glitchHit1 = window.setTimeout(() => {
+    const chimeTimer = window.setTimeout(() => {
       if (!soundEngine.getMuted()) {
-        soundEngine.playSawBuzz();
+        soundEngine.playClick();
       }
-    }, 260);
-
-    const glitchHit2 = window.setTimeout(() => {
-      if (!soundEngine.getMuted()) {
-        soundEngine.playSawClank();
-        soundEngine.playSawTapeHiss();
-      }
-    }, 540);
+    }, 640);
 
     const swapTimer = window.setTimeout(() => {
       setEntrySiteMode('jigsaw_arcade');
@@ -378,8 +369,7 @@ export default function App() {
     }, 1450);
 
     return () => {
-      window.clearTimeout(glitchHit1);
-      window.clearTimeout(glitchHit2);
+      window.clearTimeout(chimeTimer);
       window.clearTimeout(swapTimer);
       window.clearTimeout(finishTimer);
     };
@@ -602,12 +592,12 @@ export default function App() {
         {/* Mobile Sub-Navigation Bar */}
         <nav
           aria-label="Mobile studio views"
-          className="flex md:hidden border-t border-white/10 bg-[#070709]/95 px-4 py-2 justify-between text-xs font-medium overflow-x-auto"
+          className="flex flex-wrap md:hidden border-t border-white/10 bg-[#070709]/95 px-2.5 py-2 justify-between gap-1 text-[11px] font-medium"
         >
           <button
             type="button"
             onClick={() => setCurrentView('3d')}
-            className={`py-1 px-2 flex items-center gap-1 whitespace-nowrap ${
+            className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === '3d' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
           >
@@ -617,7 +607,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setCurrentView('2d')}
-            className={`py-1 px-2 flex items-center gap-1 whitespace-nowrap ${
+            className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === '2d' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
           >
@@ -627,7 +617,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setCurrentView('portfolio')}
-            className={`py-1 px-2 flex items-center gap-1 whitespace-nowrap ${
+            className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === 'portfolio' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
           >
@@ -638,7 +628,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleOpenCV()}
-            className={`py-1 px-2 flex items-center gap-1 whitespace-nowrap ${
+            className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === 'cv' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
           >
@@ -806,18 +796,18 @@ export default function App() {
                             block: 'start',
                           });
                         }}
-                        className="group px-6 py-3 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                        className="group px-5 sm:px-6 py-3 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer sm:whitespace-nowrap max-w-full"
                       >
                         <span>Enter 3D Battle Arena</span>
-                        <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleBowOutToPortfolio()}
-                        className="px-5 py-3 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#ff4d00] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                        className="px-5 py-3 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#ff4d00] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer sm:whitespace-nowrap max-w-full"
                       >
-                        <Briefcase className="w-3.5 h-3.5 text-[#ff4d00]" />
+                        <Briefcase className="w-3.5 h-3.5 shrink-0 text-[#ff4d00]" />
                         <span>Bow Out · Skip to 5 Case Studies</span>
                       </button>
                     </div>
@@ -1002,21 +992,21 @@ export default function App() {
             </div>
 
             {/* 2D ARCADE GAME SELECTOR TABS */}
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex flex-wrap items-center gap-2 pb-1">
               <button
                 id="arcade-tab-asteroids"
                 type="button"
                 onClick={() => setActive2dGame('asteroids')}
-                className={`px-4 py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border cursor-pointer max-w-full ${
                   active2dGame === 'asteroids'
                     ? 'bg-white text-[#0a0a0b] border-white'
                     : 'bg-[#0c0c10] border-white/10 text-zinc-400 hover:text-white hover:border-[#ff4d00]/50'
                 }`}
               >
-                <Rocket className={`w-3.5 h-3.5 ${active2dGame === 'asteroids' ? 'text-[#ff4d00]' : 'text-zinc-400'}`} />
+                <Rocket className={`w-3.5 h-3.5 shrink-0 ${active2dGame === 'asteroids' ? 'text-[#ff4d00]' : 'text-zinc-400'}`} />
                 <span>Vector Asteroids</span>
                 {playedGames.includes('asteroids') && (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
                 )}
               </button>
 
@@ -1024,16 +1014,16 @@ export default function App() {
                 id="arcade-tab-pong"
                 type="button"
                 onClick={() => setActive2dGame('pong')}
-                className={`px-4 py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border cursor-pointer max-w-full ${
                   active2dGame === 'pong'
                     ? 'bg-white text-[#0a0a0b] border-white'
                     : 'bg-[#0c0c10] border-white/10 text-zinc-400 hover:text-white hover:border-[#ff4d00]/50'
                 }`}
               >
-                <Bot className={`w-3.5 h-3.5 ${active2dGame === 'pong' ? 'text-[#ff4d00]' : 'text-zinc-400'}`} />
+                <Bot className={`w-3.5 h-3.5 shrink-0 ${active2dGame === 'pong' ? 'text-[#ff4d00]' : 'text-zinc-400'}`} />
                 <span>Pong vs A.T.S. Bot · CV Unlock</span>
                 {playedGames.includes('pong') && (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
                 )}
               </button>
 
@@ -1041,16 +1031,16 @@ export default function App() {
                 id="arcade-tab-invaders"
                 type="button"
                 onClick={() => setActive2dGame('invaders')}
-                className={`px-4 py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border cursor-pointer max-w-full ${
                   active2dGame === 'invaders'
                     ? 'bg-white text-[#0a0a0b] border-white'
                     : 'bg-[#0c0c10] border-white/10 text-zinc-400 hover:text-white hover:border-[#ff4d00]/50'
                 }`}
               >
-                <Gamepad2 className={`w-3.5 h-3.5 ${active2dGame === 'invaders' ? 'text-[#ff4d00]' : 'text-zinc-400'}`} />
+                <Gamepad2 className={`w-3.5 h-3.5 shrink-0 ${active2dGame === 'invaders' ? 'text-[#ff4d00]' : 'text-zinc-400'}`} />
                 <span>Design Invaders 2D</span>
                 {playedGames.includes('2d-invaders') && (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
                 )}
               </button>
             </div>
@@ -1165,7 +1155,7 @@ export default function App() {
 
         {/* PROGRESSIVE UNLOCK TOAST NOTIFICATION */}
         {progressionToast && (
-          <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-[#101015] border border-[#ff4d00]/60 shadow-2xl text-white flex items-center gap-3 animate-in slide-in-from-bottom-5">
+          <div className="fixed bottom-4 left-3 right-3 sm:left-auto sm:bottom-6 sm:right-6 z-50 p-4 rounded-2xl bg-[#101015] border border-[#ff4d00]/60 shadow-2xl text-white flex items-center gap-3 animate-in slide-in-from-bottom-5 max-w-[calc(100vw-1.5rem)] sm:max-w-sm">
             <div className="w-10 h-10 rounded-xl bg-[#ff4d00]/15 text-[#ff4d00] flex items-center justify-center font-bold shrink-0">
               <Trophy className="w-5 h-5" />
             </div>

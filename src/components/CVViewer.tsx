@@ -151,20 +151,20 @@ export const CVViewer: React.FC<CVViewerProps> = ({
         </button>
 
         {/* Central Segmented Mode Switcher */}
-        <div className="flex items-center bg-[#0c0c10] p-1 rounded-full border border-white/10 text-xs font-semibold">
+        <div className="flex flex-wrap items-center justify-center bg-[#0c0c10] p-1 rounded-2xl sm:rounded-full border border-white/10 text-xs font-semibold gap-1 max-w-full">
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               setCvMode('ar');
             }}
-            className={`px-4 py-2 rounded-full transition flex items-center gap-2 cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 rounded-full transition flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               cvMode === 'ar'
                 ? 'bg-[#ff4d00] text-white'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>Augmented Reality (AR) CV</span>
           </button>
 
@@ -174,13 +174,13 @@ export const CVViewer: React.FC<CVViewerProps> = ({
               soundEngine.playClick();
               setCvMode('document');
             }}
-            className={`px-4 py-2 rounded-full transition flex items-center gap-2 cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 rounded-full transition flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               cvMode === 'document'
                 ? 'bg-white text-[#0a0a0b]'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
+            <FileText className="w-3.5 h-3.5 shrink-0" />
             <span>Print / PDF Document</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { AlertTriangle, Radio, ShieldAlert, X } from 'lucide-react';
+import { Compass, Radio, ShieldAlert, X } from 'lucide-react';
 import { soundEngine } from '../game/audio';
 
 export type ProtocolTransitionPhase = 'browsing' | 'parody_flash' | 'countdown' | 'static_burst' | 'complete';
@@ -16,22 +16,24 @@ interface ProtocolTransitionHUDProps {
 
 const PARODY_MESSAGES = [
   {
-    code: 'ERR_403 // 4.7_SECOND_SKIM_DETECTED',
-    headline: 'Wait... Did you actually inspect the kerning, or are you skimming?',
+    code: 'Design Perception Check · Suite 8B',
+    headline: 'Wait — did you inspect the typography, or are you skimming?',
     detail:
-      'Minimalist white gallery privileges are being revoked. Initiating Reverse-Recruiter Jigsaw Protocol in 10 seconds. Keep browsing while you still can.',
+      'Minimalist white gallery privileges are closing in 10 seconds to reveal the interactive CAD & Design Protocol Chamber. Keep browsing while the grid calibrates.',
   },
   {
-    code: 'ERR_418 // SPEC_WORK_FIREWALL_TRIPPED',
-    headline: 'Unpaid brief & generic portfolio review vibes detected.',
+    code: 'Atelier Calibration · Suite 8B',
+    headline: '4.7-second portfolio skim cadence detected.',
     detail:
-      'Too much tasteful whitespace makes hiring managers reckless. Switching studio frequency to Jigsaw Chamber in 10 seconds.',
+      'Tasteful whitespace is only half the story. Polarity inverts to the interactive 3D Wireframe Chamber in 10 seconds.',
   },
 ];
 
+const FIBONACCI_WEIGHTS = [1, 1, 2, 3, 5, 8, 5, 3, 2, 1, 1];
+
 /**
- * Displays the Parody Error Flash, non-blocking Corner Analog+Digital 10s Clock Countdown,
- * and full-screen CRT Static transition into the Jigsaw Protocol & Arcade Website.
+ * Displays the Brand-Aligned Notice Modal, non-blocking Corner Analog+Digital 10s Clock Countdown,
+ * and an Architectural Polarity-Inversion & CAD Wireframe Transition into the Jigsaw Chamber.
  */
 export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
   phase,
@@ -42,131 +44,201 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
   onSkipToPortfolio,
   reducedMotion = false,
 }) => {
-  const staticCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const transitionCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const msg = PARODY_MESSAGES[parodyMessageIndex % PARODY_MESSAGES.length];
 
-  // Subtle ticking sound in the final 5 seconds of the countdown
+  // Subtle clock pulse in the final 5 seconds of the countdown
   useEffect(() => {
     if (phase === 'countdown' && secondsRemaining > 0 && secondsRemaining <= 5) {
       soundEngine.playSawVoiceBlip();
     }
   }, [phase, secondsRemaining]);
 
-  // Real animated CRT static snow, V-sync frame jumps, horizontal slice tears & RGB glitch blocks during 'static_burst'
+  // High-DPI Architectural Fibonacci Shutter Sweep + Morph-Hero Orbital Wireframe Curtain during 'static_burst' (1450ms)
   useEffect(() => {
     if (phase !== 'static_burst') return;
-    const canvas = staticCanvasRef.current;
+    const canvas = transitionCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = 320;
-    const h = 180;
-    canvas.width = w;
-    canvas.height = h;
-    const imgData = ctx.createImageData(w, h);
-    const data = imgData.data;
+    const totalWeight = FIBONACCI_WEIGHTS.reduce((a, b) => a + b, 0);
+    const TOTAL_DURATION_MS = 1450;
+    const INVERT_END_RATIO = 0.52; // ~754ms right before 780ms view swap
+    const startMs = performance.now();
 
     let rafId = 0;
-    let tickCount = 0;
-    let vSyncOffset = -14;
 
-    const renderStatic = () => {
-      tickCount += 1;
+    const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const renderFrame = (now: number) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const rawProgress = Math.min(1, Math.max(0, (now - startMs) / TOTAL_DURATION_MS));
 
       if (reducedMotion) {
-        for (let i = 0; i < data.length; i += 4) {
-          const v = 50 + Math.random() * 190;
-          data[i] = v;
-          data[i + 1] = v * 0.94;
-          data[i + 2] = v * 0.96;
-          data[i + 3] = 255;
+        // Gentle opacity curtain for reduced-motion users
+        const alpha =
+          rawProgress < 0.5
+            ? rawProgress * 2
+            : Math.max(0, (1 - rawProgress) * 2);
+        ctx.fillStyle = `rgba(7, 7, 11, ${alpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+        if (rawProgress < 1) {
+          rafId = requestAnimationFrame(renderFrame);
         }
-        ctx.putImageData(imgData, 0, 0);
-        rafId = requestAnimationFrame(renderStatic);
         return;
       }
 
-      // Sudden vertical V-sync roll jump + brief exposure flash / dropout frames
-      if (tickCount === 1 || Math.random() > 0.55) {
-        vSyncOffset = Math.floor((Math.random() - 0.5) * 64);
-      } else {
-        vSyncOffset = Math.round(vSyncOffset * 0.5);
-      }
-      const isDarkDropout = tickCount > 1 && Math.random() > 0.91;
-      const isWhiteSurge = !isDarkDropout && (tickCount === 1 || Math.random() > 0.78);
+      const isClosingPhase = rawProgress < INVERT_END_RATIO;
+      const closeT = isClosingPhase ? rawProgress / INVERT_END_RATIO : 1;
+      const openT = isClosingPhase ? 0 : (rawProgress - INVERT_END_RATIO) / (1 - INVERT_END_RATIO);
+      const openEase = easeInOutCubic(openT);
 
-      // High-contrast analog snow + crimson/cyan RGB interference flecks
-      for (let y = 0; y < h; y++) {
-        const rowJitter = Math.random() > 0.78 ? (Math.random() - 0.5) * 120 : 0;
-        for (let x = 0; x < w; x++) {
-          const i = (y * w + x) * 4;
-          const baseNoise = 45 + Math.random() * 210;
-          const v = isDarkDropout
-            ? baseNoise * 0.42
-            : isWhiteSurge
-            ? Math.min(255, baseNoise * 1.35 + 45)
-            : Math.max(20, Math.min(255, baseNoise + rowJitter));
-          const spikeRoll = Math.random();
-          if (spikeRoll > 0.955) {
-            data[i] = 255;
-            data[i + 1] = 36;
-            data[i + 2] = 48;
-          } else if (spikeRoll < 0.03) {
-            data[i] = 42;
-            data[i + 1] = 235;
-            data[i + 2] = 255;
-          } else {
-            data[i] = v;
-            data[i + 1] = v * 0.94;
-            data[i + 2] = v * 0.97;
+      // 1. Fibonacci Proportional Obsidian Blades sweeping closed, then parting radially outward
+      let cursorX = 0;
+      const bladeCount = FIBONACCI_WEIGHTS.length;
+      const midIndex = (bladeCount - 1) / 2;
+
+      for (let i = 0; i < bladeCount; i++) {
+        const colW = (FIBONACCI_WEIGHTS[i] / totalWeight) * width;
+        const distFromCenter = Math.abs(i - midIndex) / midIndex;
+
+        if (isClosingPhase) {
+          // Staggered sweep from center outward
+          const delay = distFromCenter * 0.34;
+          const localClose = Math.min(1, Math.max(0, (closeT - delay) / (1 - 0.34)));
+          const sweep = easeOutExpo(localClose);
+          const fromTop = i % 2 === 0;
+          const bladeH = height * sweep;
+          const bladeY = fromTop ? 0 : height - bladeH;
+
+          ctx.fillStyle = '#07070b';
+          ctx.fillRect(cursorX - 0.5, bladeY, colW + 1, bladeH);
+
+          // Fine vermilion laser leading edge while sweeping
+          if (localClose > 0.02 && localClose < 0.99) {
+            const edgeY = fromTop ? bladeH : bladeY;
+            ctx.fillStyle = '#ff4d00';
+            ctx.fillRect(cursorX, edgeY - 1.5, colW, 2.5);
           }
-          data[i + 3] = 255;
+
+          // Subtle drafting column hairline
+          if (localClose > 0.15) {
+            ctx.strokeStyle = 'rgba(255, 77, 0, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cursorX, 0);
+            ctx.lineTo(cursorX, height);
+            ctx.stroke();
+          }
+        } else {
+          // Parting curtain: center opens outward smoothly to unveil the dark Jigsaw chamber
+          const delay = distFromCenter * 0.28;
+          const localOpen = Math.min(1, Math.max(0, (openEase - delay) / (1 - 0.28)));
+          const remainingH = height * (1 - localOpen);
+          if (remainingH > 0.5) {
+            const fromTop = i % 2 === 0;
+            const bladeY = fromTop ? 0 : height - remainingH;
+
+            ctx.fillStyle = '#07070b';
+            ctx.fillRect(cursorX - 0.5, bladeY, colW + 1, remainingH);
+
+            ctx.fillStyle = 'rgba(255, 77, 0, 0.65)';
+            const edgeY = fromTop ? remainingH : bladeY;
+            ctx.fillRect(cursorX, edgeY - 1, colW, 1.5);
+          }
         }
-      }
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(0, 0, w, h);
-      ctx.putImageData(imgData, 0, Math.max(-22, Math.min(22, vSyncOffset)));
-
-      // Thick dark V-SYNC blanking roll bar snapping vertically across screen
-      const syncY = ((tickCount * 33 + Math.floor(Math.random() * 28)) % (h + 24)) - 12;
-      const syncH = 8 + Math.floor(Math.random() * 18);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
-      ctx.fillRect(0, syncY, w, syncH);
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
-      ctx.fillRect(0, syncY + syncH - 2, w, 2);
-
-      // Horizontal slice displacement tears (shears real chunks of static sharply left/right)
-      const sliceTears = 8 + Math.floor(Math.random() * 7);
-      for (let s = 0; s < sliceTears; s++) {
-        const sy = Math.floor(Math.random() * (h - 16));
-        const sh = 3 + Math.floor(Math.random() * 15);
-        const shiftX = Math.floor((Math.random() - 0.5) * 72);
-        ctx.drawImage(canvas, 0, sy, w, sh, shiftX, sy, w, sh);
+        cursorX += colW;
       }
 
-      // Chromatic RGB tear bands & glitch corruption blocks
-      const barCount = 6 + Math.floor(Math.random() * 6);
-      for (let t = 0; t < barCount; t++) {
-        const y = Math.floor(Math.random() * h);
-        const bandH = 2 + Math.floor(Math.random() * 10);
-        const rx = Math.random() > 0.4 ? Math.floor(Math.random() * w * 0.42) : 0;
-        const rw = Math.max(54, w - rx - Math.floor(Math.random() * 48));
-        const mode = t % 3;
-        ctx.fillStyle =
-          mode === 0
-            ? 'rgba(239, 35, 60, 0.68)'
-            : mode === 1
-            ? 'rgba(255, 255, 255, 0.78)'
-            : 'rgba(34, 211, 238, 0.48)';
-        ctx.fillRect(rx, y, rw, bandH);
+      // 2. Center Morph-Hero Orbital Rings + CAD Faceted Diamond Lock (Matching Sculpture & Talking Head)
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const baseRadius = Math.min(width, height) * 0.24;
+      const morphPeak = Math.sin(rawProgress * Math.PI); // 0 -> 1 -> 0 smooth crest
+      const ringAlpha = Math.min(1, morphPeak * 1.25);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Subtle architectural crosshairs spanning screen
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.09 * ringAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-width * 0.42, 0);
+      ctx.lineTo(-baseRadius * 1.25, 0);
+      ctx.moveTo(baseRadius * 1.25, 0);
+      ctx.lineTo(width * 0.42, 0);
+      ctx.moveTo(0, -height * 0.36);
+      ctx.lineTo(0, -baseRadius * 1.25);
+      ctx.moveTo(0, baseRadius * 1.25);
+      ctx.lineTo(0, height * 0.36);
+      ctx.stroke();
+
+      // Primary Vermilion Orbital Elliptical Ring
+      ctx.save();
+      ctx.rotate(rawProgress * 1.65 - 0.45);
+      ctx.strokeStyle = `rgba(255, 77, 0, ${(0.72 * ringAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, baseRadius * (0.95 + openEase * 0.65), baseRadius * (0.58 + openEase * 0.42), 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Secondary Electric Violet Orbital Elliptical Ring
+      ctx.save();
+      ctx.rotate(-rawProgress * 1.25 + 0.55);
+      ctx.strokeStyle = `rgba(168, 85, 247, ${(0.55 * ringAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, baseRadius * (1.12 + openEase * 0.75), baseRadius * (0.64 + openEase * 0.48), -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer Golden-Ratio Reference Arc + Node Markers
+      const nodeRingRadius = baseRadius * (0.86 + openEase * 0.72);
+      ctx.strokeStyle = `rgba(223, 177, 91, ${(0.34 * ringAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, nodeRingRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 8 Instanced CAD Diamond Junction Nodes along perimeter ring (Morph Hero signature)
+      for (let n = 0; n < 8; n++) {
+        const ang = (n / 8) * Math.PI * 2 + rawProgress * 1.1;
+        const nx = Math.cos(ang) * nodeRingRadius;
+        const ny = Math.sin(ang) * nodeRingRadius;
+        ctx.save();
+        ctx.translate(nx, ny);
+        ctx.rotate(ang + Math.PI * 0.25);
+        ctx.fillStyle = n % 2 === 0 ? `rgba(255, 77, 0, ${ringAlpha})` : `rgba(223, 177, 91, ${ringAlpha})`;
+        ctx.fillRect(-3, -3, 6, 6);
+        ctx.restore();
       }
 
-      rafId = requestAnimationFrame(renderStatic);
+      ctx.restore();
+      ctx.restore();
+
+      if (rawProgress < 1) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
     };
 
-    // Draw frame 0 immediately so there is zero blank dark gap before the first animation frame
-    renderStatic();
+    rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
   }, [phase, reducedMotion]);
 
@@ -184,61 +256,54 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
 
   return (
     <>
-      {/* 1. PARODY ERROR MESSAGE FLASH */}
+      {/* 1. ARCHITECTURAL PROTOCOL NOTICE MODAL */}
       {phase === 'parody_flash' && (
         <div
           role="alertdialog"
           aria-live="assertive"
-          className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-[#07070b]/80 backdrop-blur-md animate-in fade-in duration-150 overflow-x-hidden"
         >
-          {/* Subtle scanlines over parody modal */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-30 bg-[linear-gradient(to_bottom,transparent_50%,rgba(0,0,0,0.45)_51%)] bg-[length:100%_4px]"
-            aria-hidden="true"
-          />
-
-          <div
-            className={`relative max-w-xl w-full bg-[#090d16] border-2 border-red-600 rounded-2xl p-6 sm:p-8 shadow-[0_0_80px_rgba(220,38,38,0.55)] text-slate-100 ${
-              reducedMotion ? '' : 'parody-glitch-jitter'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-red-900/60">
+          <div className="relative max-w-xl w-full min-w-0 bg-[#09090d] border border-[#ff4d00]/60 rounded-2xl p-5 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65)] text-slate-100 atelier-modal-in">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-red-600/20 border border-red-500 flex items-center justify-center text-red-400 shrink-0">
-                  <AlertTriangle className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl bg-[#ff4d00]/15 border border-[#ff4d00]/60 flex items-center justify-center text-[#ff4d00] shrink-0">
+                  <Compass className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-mono font-bold text-red-400 tracking-wider uppercase">
+                  <div className="text-[11px] font-mono font-semibold text-[#ff4d00] tracking-wide">
                     {msg.code}
                   </div>
-                  <div className="text-[11px] font-mono text-amber-300">
-                    SYSTEM PARODY NOTICE · SUITE 8B OVERRIDE
+                  <div className="text-[11px] font-mono text-zinc-400">
+                    Atelier Polarity Shift · 10-Second Calibration
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onDismissParodyFlash}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-                aria-label="Dismiss error flash and continue browsing during countdown"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                aria-label="Dismiss notice and continue browsing during countdown"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="py-5 space-y-3">
-              <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+              <h2
+                style={{ textWrap: 'balance' }}
+                className="font-architectural-display text-xl sm:text-2xl font-bold text-white leading-snug tracking-tight"
+              >
                 {msg.headline}
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-zinc-300 leading-relaxed">
                 {msg.detail}
               </p>
             </div>
 
-            <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-mono text-red-400">
-                <Radio className="w-4 h-4 animate-pulse" />
-                <span>10-SECOND COUNTDOWN INITIATED</span>
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#dfb15b]">
+                <Radio className="w-4 h-4" />
+                <span>10-second countdown active</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {onSkipToPortfolio && (
@@ -246,7 +311,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                     type="button"
                     data-skip-trap="true"
                     onClick={onSkipToPortfolio}
-                    className="px-4 py-2 rounded-lg bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-mono font-bold transition cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-semibold transition cursor-pointer"
                   >
                     Bow Out · Skip to Portfolio
                   </button>
@@ -254,7 +319,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                 <button
                   type="button"
                   onClick={onDismissParodyFlash}
-                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-bold transition cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#ff4d00] hover:bg-[#ff6a1a] text-white text-xs font-semibold transition cursor-pointer"
                 >
                   Keep Browsing (10s)
                 </button>
@@ -268,10 +333,10 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
       {(phase === 'countdown' || phase === 'parody_flash') && (
         <aside
           aria-label="Jigsaw Protocol Override Countdown"
-          className={`fixed bottom-5 right-5 z-[85] rounded-2xl border backdrop-blur-xl shadow-2xl transition-all duration-300 p-3.5 sm:p-4 flex items-center gap-3.5 select-none ${
+          className={`fixed bottom-3 right-3 sm:bottom-5 sm:right-5 max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl border backdrop-blur-xl shadow-2xl transition-all duration-300 p-3 sm:p-4 flex items-center gap-3 sm:gap-3.5 select-none ${
             isUrgent
-              ? 'bg-[#12070b]/95 border-red-500 shadow-[0_0_36px_rgba(220,38,38,0.5)]'
-              : 'bg-[#0b1220]/95 border-slate-700/90 shadow-[0_12px_36px_rgba(15,23,42,0.45)]'
+              ? 'bg-[#0c080a]/95 border-[#ff4d00] shadow-[0_0_36px_rgba(255,77,0,0.38)]'
+              : 'bg-[#090b10]/95 border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.45)]'
           }`}
         >
           {/* Analog + Ring Progress Clock Display */}
@@ -282,8 +347,8 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                 cx="30"
                 cy="30"
                 r={radius}
-                fill="rgba(15, 23, 42, 0.9)"
-                stroke="rgba(148, 163, 184, 0.22)"
+                fill="rgba(10, 10, 14, 0.9)"
+                stroke="rgba(161, 161, 170, 0.22)"
                 strokeWidth="3"
               />
               {/* Depleting countdown arc */}
@@ -292,7 +357,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                 cy="30"
                 r={radius}
                 fill="none"
-                stroke={isUrgent ? '#ef4444' : '#38bdf8'}
+                stroke={isUrgent ? '#ff4d00' : '#dfb15b'}
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -313,7 +378,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke="rgba(226, 232, 240, 0.45)"
+                    stroke="rgba(228, 228, 231, 0.45)"
                     strokeWidth={i % 3 === 0 ? '1.5' : '0.9'}
                   />
                 );
@@ -332,28 +397,28 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
               <div className="relative w-full h-full flex items-center justify-center">
                 <div
                   className={`w-[2px] h-4 rounded-full -translate-y-2 ${
-                    isUrgent ? 'bg-red-400' : 'bg-[#dfb15b]'
+                    isUrgent ? 'bg-[#ff4d00]' : 'bg-[#dfb15b]'
                   }`}
                 />
               </div>
             </div>
             <div
               className={`absolute w-2 h-2 rounded-full ${
-                isUrgent ? 'bg-red-500' : 'bg-[#dfb15b]'
+                isUrgent ? 'bg-[#ff4d00]' : 'bg-[#dfb15b]'
               }`}
               aria-hidden="true"
             />
           </div>
 
           {/* Tabular Clock Readout & Controls */}
-          <div className="min-w-[168px]">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400">
-              <ShieldAlert className={`w-3 h-3 ${isUrgent ? 'text-red-400 animate-pulse' : 'text-sky-400'}`} />
-              <span>{isUrgent ? 'Signal Failing' : 'Override Clock'}</span>
+          <div className="min-w-0 sm:min-w-[168px]">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-wider text-zinc-400">
+              <ShieldAlert className={`w-3 h-3 ${isUrgent ? 'text-[#ff4d00]' : 'text-[#dfb15b]'}`} />
+              <span>{isUrgent ? 'Inverting Polarity' : 'Protocol Countdown'}</span>
             </div>
             <div
               className={`text-2xl font-mono font-bold tabular-nums tracking-tight leading-none mt-1 ${
-                isUrgent ? 'text-red-400' : 'text-white'
+                isUrgent ? 'text-[#ff4d00]' : 'text-white'
               }`}
             >
               00:{String(clamped).padStart(2, '0')}
@@ -364,7 +429,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                   type="button"
                   data-skip-trap="true"
                   onClick={onSkipToPortfolio}
-                  className="px-2 py-0.5 rounded bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-bold transition cursor-pointer"
+                  className="px-2.5 py-0.5 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-semibold transition cursor-pointer"
                 >
                   Bow Out · Portfolio
                 </button>
@@ -373,7 +438,7 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
                 <button
                   type="button"
                   onClick={onSkipToStaticNow}
-                  className="text-amber-300 hover:text-amber-200 underline cursor-pointer"
+                  className="text-[#dfb15b] hover:text-[#ff4d00] underline cursor-pointer"
                 >
                   Trigger now
                 </button>
@@ -383,43 +448,41 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
         </aside>
       )}
 
-      {/* Light edge static interference creeping in during the final 3 seconds */}
+      {/* Subtle architectural drafting perimeter & golden-ratio hairlines during final 3 seconds */}
       {phase === 'countdown' && clamped <= 3 && !reducedMotion && (
         <div
           className="fixed inset-0 z-[70] pointer-events-none transition-opacity duration-300"
-          style={{
-            opacity: clamped === 3 ? 0.08 : clamped === 2 ? 0.16 : 0.28,
-            backgroundImage:
-              'repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0px, rgba(0,0,0,0.4) 2px, transparent 4px)',
-          }}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* 3. FULL-SCREEN JUMPY GLITCHY CRT STATIC TRANSITION INTO JIGSAW PROTOCOL */}
-      {phase === 'static_burst' && (
-        <div
-          className="fixed inset-0 z-[100] pointer-events-auto bg-black overflow-hidden"
+          style={{ opacity: clamped === 3 ? 0.25 : clamped === 2 ? 0.45 : 0.72 }}
           aria-hidden="true"
         >
-          <div className={`w-full h-full relative ${reducedMotion ? '' : 'crt-burst-jump'}`}>
-            <canvas
-              ref={staticCanvasRef}
-              className="w-full h-full object-cover opacity-100 scale-[1.06]"
-              style={{ imageRendering: 'pixelated' }}
-            />
-            {/* Crisp CRT scanline grille & edge vignette */}
-            <div className="absolute inset-0 pointer-events-none opacity-30 bg-[linear-gradient(to_bottom,transparent_50%,rgba(0,0,0,0.65)_51%)] bg-[length:100%_4px]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(0,0,0,0.48)_100%)]" />
-          </div>
+          <div
+            className="absolute inset-3 sm:inset-5 border border-[#ff4d00]/50 rounded-2xl transition-all duration-300"
+          />
+          <div className="absolute inset-y-0 left-[38.2%] w-px bg-[#ff4d00]/20" />
+          <div className="absolute inset-x-0 top-[38.2%] h-px bg-[#ff4d00]/15" />
+        </div>
+      )}
+
+      {/* 3. ARCHITECTURAL POLARITY INVERSION & CAD WIREFRAME SHUTTER CURTAIN */}
+      {phase === 'static_burst' && (
+        <div
+          className="fixed inset-0 z-[100] pointer-events-auto overflow-hidden"
+          aria-hidden="true"
+        >
+          <canvas
+            ref={transitionCanvasRef}
+            className="w-full h-full block"
+          />
 
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
-            <div
-              className={`px-5 py-2.5 rounded-lg bg-black/90 border-2 border-red-500 text-red-400 font-mono text-xs sm:text-sm font-bold tracking-widest uppercase shadow-[0_0_40px_rgba(220,38,38,0.65)] ${
-                reducedMotion ? '' : 'signal-text-glitch'
-              }`}
-            >
-              SIGNAL HIJACKED // ENGAGING JIGSAW PROTOCOL...
+            <div className="space-y-2.5 max-w-lg px-7 py-5 rounded-2xl bg-[#07070b]/85 border border-[#ff4d00]/45 backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.65)] atelier-panel-swap">
+              <div className="text-[11px] font-mono tracking-widest text-[#dfb15b]">
+                Polarity Inverted · Suite 8B
+              </div>
+              <div className="font-architectural-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Entering the Design Protocol<span className="text-[#ff4d00]">.</span>
+              </div>
+              <div className="mx-auto w-20 h-px bg-gradient-to-r from-transparent via-[#ff4d00] to-transparent" />
             </div>
           </div>
         </div>

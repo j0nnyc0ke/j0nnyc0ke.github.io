@@ -524,11 +524,11 @@ export const ARCVExperience: React.FC<ARCVExperienceProps> = ({
         )}
 
         {/* AR SCANNER HUD OVERLAY */}
-        <div className="absolute inset-0 pointer-events-none p-6 flex flex-col justify-between z-20">
+        <div className="absolute inset-0 pointer-events-none p-3.5 sm:p-6 flex flex-col justify-between z-20">
           {/* Top HUD Stats */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11px] text-white tracking-widest uppercase">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] sm:text-[11px] text-white tracking-widest uppercase">
                 {cameraActive ? 'Spatial Pass-Through' : 'Holo-Studio'}
               </span>
               <span className="text-[10px] font-mono text-zinc-400 tabular-nums">
@@ -536,9 +536,9 @@ export const ARCVExperience: React.FC<ARCVExperienceProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-2 pointer-events-auto">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto max-w-full">
               {/* Color Scheme Switcher */}
-              <div className="flex items-center gap-1 bg-[#0c0c10]/90 backdrop-blur-md p-1 rounded-full border border-white/10 text-[10px] font-mono">
+              <div className="flex flex-wrap items-center gap-1 bg-[#0c0c10]/90 backdrop-blur-md p-1 rounded-full border border-white/10 text-[10px] font-mono max-w-full">
                 {(['vermilion', 'amber', 'cyan', 'matrix'] as const).map(style => (
                   <button
                     key={style}
@@ -547,7 +547,7 @@ export const ARCVExperience: React.FC<ARCVExperienceProps> = ({
                       soundEngine.playClick();
                       setHoloStyle(style);
                     }}
-                    className={`px-2.5 py-1 rounded-full uppercase font-semibold transition cursor-pointer ${
+                    className={`px-2 sm:px-2.5 py-1 rounded-full uppercase font-semibold transition cursor-pointer ${
                       holoStyle === style
                         ? 'bg-[#ff4d00] text-white'
                         : 'text-zinc-400 hover:text-white'
@@ -562,7 +562,7 @@ export const ARCVExperience: React.FC<ARCVExperienceProps> = ({
               <button
                 type="button"
                 onClick={() => setCardRotation({ x: 8, y: -12 })}
-                className="p-2 rounded-full bg-[#0c0c10]/90 hover:bg-white/[0.1] text-zinc-300 border border-white/10 text-xs font-mono cursor-pointer"
+                className="p-2 rounded-full bg-[#0c0c10]/90 hover:bg-white/[0.1] text-zinc-300 border border-white/10 text-xs font-mono cursor-pointer shrink-0"
                 title="Reset Card Angle"
               >
                 <RefreshCw className="w-3.5 h-3.5" />

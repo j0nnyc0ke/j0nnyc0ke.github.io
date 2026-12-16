@@ -585,7 +585,7 @@ export const PortfolioViewer: React.FC<Props> = ({
       })()}
 
       {/* Architectural Filter Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
+      <div className="flex flex-wrap items-center gap-2 mb-6">
         <Filter className="w-3.5 h-3.5 text-zinc-500 shrink-0 ml-1" />
         {categories.map(cat => {
           const isActive = filterCategory === cat.id;
@@ -594,7 +594,7 @@ export const PortfolioViewer: React.FC<Props> = ({
               key={cat.id}
               type="button"
               onClick={() => handleCategoryChange(cat.id)}
-              className={`relative px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+              className={`relative px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer max-w-full ${
                 isActive
                   ? 'text-[#0a0a0b] font-semibold'
                   : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/10'
@@ -839,13 +839,13 @@ export const PortfolioViewer: React.FC<Props> = ({
 
                   {/* Key Metrics Hairline Strip */}
                   {activeProject.metrics && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 border border-white/10 rounded-2xl divide-x divide-white/10 overflow-hidden bg-[#08080b]">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 border border-white/10 rounded-2xl divide-y sm:divide-y-0 sm:divide-x divide-white/10 overflow-hidden bg-[#08080b]">
                       {activeProject.metrics.map(m => (
-                        <div key={m.label} className="p-3.5">
+                        <div key={m.label} className="p-3.5 min-w-0">
                           <div className="text-[10px] text-zinc-400 font-mono uppercase tracking-wider">
                             {m.label}
                           </div>
-                          <div className="font-architectural-display text-sm font-bold text-white mt-0.5">
+                          <div className="font-architectural-display text-sm font-bold text-white mt-0.5 break-words">
                             {m.value}
                           </div>
                         </div>
@@ -1247,16 +1247,16 @@ export const PortfolioViewer: React.FC<Props> = ({
 
       {/* Master 33-Page Portfolio Modal */}
       {showMasterPdfModal && (
-        <div className="fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-6 animate-in fade-in duration-200">
-          <div className="w-full max-w-5xl h-full max-h-[92vh] bg-[#0c0c10] border border-white/15 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-6 overflow-x-hidden animate-in fade-in duration-200">
+          <div className="w-full max-w-5xl min-w-0 h-full max-h-[92vh] bg-[#0c0c10] border border-white/15 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
-            <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-[#070709]">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#ff4d00]/15 border border-[#ff4d00]/30 flex items-center justify-center text-[#ff4d00]">
+            <div className="px-3.5 sm:px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 bg-[#070709]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-[#ff4d00]/15 border border-[#ff4d00]/30 flex items-center justify-center text-[#ff4d00] shrink-0">
                   <BookOpen className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="font-architectural-display text-sm font-bold text-white flex items-center gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-architectural-display text-sm font-bold text-white flex flex-wrap items-center gap-2">
                     <span>Jonny Coke Master Folio Archive</span>
                     <span className="font-mono text-[11px] font-normal text-[#ff4d00] tabular-nums">
                       · Page {currentPdfPage} of {MASTER_PORTFOLIO_PAGES.length}
@@ -1268,7 +1268,7 @@ export const PortfolioViewer: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
                 <a
                   href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
                   download="Jonny_Coke_Portfolio_2026.pdf"

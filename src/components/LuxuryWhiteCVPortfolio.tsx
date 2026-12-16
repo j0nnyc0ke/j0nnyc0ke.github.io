@@ -798,7 +798,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
 
       {/* STRICT 3-ZONE ARCHITECTURAL HEADER */}
       <header className="sticky top-0 z-40 bg-[#f8f8f6]/95 border-b border-black/10">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-8 min-w-0">
           {/* Zone 1: Brand Wordmark & Official Monogram */}
           <button
             type="button"
@@ -807,15 +807,15 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               soundEngine.playClick();
               window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
             }}
-            className="group flex items-center gap-3 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff4d00]"
+            className="group flex items-center gap-2 sm:gap-3 text-left min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff4d00]"
           >
             <img
               src="./image.png?v=3"
               alt="JC Logo"
-              className="w-6 h-8 sm:w-7 sm:h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className="w-5 h-7 sm:w-7 sm:h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
               referrerPolicy="no-referrer"
             />
-            <span className="font-architectural-display text-base sm:text-xl font-extrabold tracking-[-0.03em] text-[#0a0a0b] whitespace-nowrap shrink-0">
+            <span className="font-architectural-display text-sm sm:text-xl font-extrabold tracking-[-0.03em] text-[#0a0a0b] truncate">
               jonnycoke.com
             </span>
           </button>
@@ -864,9 +864,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 ensureEntryAudio();
                 soundEngine.playClick();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-xs font-semibold tracking-wide transition-colors duration-200 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-[11px] sm:text-xs font-semibold tracking-wide transition-colors duration-200 whitespace-nowrap shrink-0"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span>Download CV</span>
             </a>
           </div>
@@ -875,7 +875,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         {/* Compact Mobile Sub-Navigation */}
         <nav
           aria-label="Mobile sections"
-          className="md:hidden border-t border-black/10 px-4 py-2 flex items-center justify-between gap-2 text-xs font-medium text-[#4a4a50] overflow-x-auto"
+          className="md:hidden border-t border-black/10 px-3 py-2 flex flex-wrap items-center justify-between gap-1 text-[11px] font-medium text-[#4a4a50]"
         >
           <button
             type="button"
@@ -982,7 +982,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               <span className="font-mono tracking-wide">
                 Jonathan Coke · Lead UI/UX &amp; Digital Design Portfolio
               </span>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                 <span className="font-mono tabular-nums text-[#0a0a0b]">
                   London, UK · 25+ Years
                 </span>
@@ -992,7 +992,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     type="button"
                     data-skip-trap="true"
                     onClick={() => onSkipToPortfolio()}
-                    className="font-mono font-semibold text-[#ff4d00] hover:text-[#0a0a0b] underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+                    className="font-mono font-semibold text-[#ff4d00] hover:text-[#0a0a0b] underline underline-offset-4 transition-colors cursor-pointer text-left"
                   >
                     Bow Out · Skip to Portfolio →
                   </button>
@@ -1021,10 +1021,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   <button
                     type="button"
                     onClick={() => scrollToSection('cv-selected-works')}
-                    className="group px-6 py-3 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                    className="group px-5 sm:px-6 py-3 rounded-full bg-[#0a0a0b] hover:bg-[#ff4d00] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer sm:whitespace-nowrap max-w-full"
                   >
                     <span>Review 5 Lead Case Studies</span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </button>
 
                   {onSkipToPortfolio && (
@@ -1033,9 +1033,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       type="button"
                       data-skip-trap="true"
                       onClick={() => onSkipToPortfolio()}
-                      className="px-5 py-3 rounded-full border border-black/20 bg-white/95 hover:bg-[#ff4d00] hover:border-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                      className="px-5 py-3 rounded-full border border-black/20 bg-white/95 hover:bg-[#ff4d00] hover:border-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer sm:whitespace-nowrap max-w-full"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#ff4d00] group-hover:text-white" />
+                      <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#ff4d00] group-hover:text-white" />
                       <span>Bow Out · Skip to Portfolio</span>
                     </button>
                   )}
@@ -2007,26 +2007,26 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveCaseStudy(null)}
-          className="fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-2.5 sm:p-6 overflow-x-hidden"
         >
           <div
             onClick={e => e.stopPropagation()}
-            className="atelier-modal-in max-w-4xl w-full bg-white border border-black/15 rounded-2xl shadow-2xl overflow-hidden text-[#0a0a0b] max-h-[92vh] flex flex-col"
+            className="atelier-modal-in max-w-4xl w-full min-w-0 bg-white border border-black/15 rounded-2xl shadow-2xl overflow-hidden text-[#0a0a0b] max-h-[92vh] flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/10">
-              <div>
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-black/10 gap-3">
+              <div className="min-w-0">
                 <div className="text-[11px] font-mono font-semibold text-[#ff4d00]">
                   {activeCaseStudy.indexNum} · {activeCaseStudy.discipline} · {activeCaseStudy.timeframe}
                 </div>
-                <h3 className="font-architectural-display text-lg sm:text-xl font-extrabold text-[#0a0a0b] mt-0.5">
+                <h3 className="font-architectural-display text-base sm:text-xl font-extrabold text-[#0a0a0b] mt-0.5 break-words">
                   {activeCaseStudy.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveCaseStudy(null)}
-                className="p-2 rounded-full text-[#71717a] hover:text-[#0a0a0b] hover:bg-black/5 transition-colors cursor-pointer"
+                className="p-2 rounded-full text-[#71717a] hover:text-[#0a0a0b] hover:bg-black/5 transition-colors cursor-pointer shrink-0"
                 aria-label="Close case study modal"
               >
                 <X className="w-5 h-5" />
@@ -2034,7 +2034,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             </div>
 
             {/* Body */}
-            <div className="overflow-y-auto p-6 space-y-6">
+            <div className="overflow-y-auto overflow-x-hidden p-4 sm:p-6 space-y-6">
               {(() => {
                 const slides = activeCaseStudy.gallerySlides;
                 const currentSlide = slides[activeSlideIdx] || slides[0];
@@ -2155,10 +2155,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 );
               })()}
 
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-xl bg-[#f8f8f6] border border-black/10">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 p-4 rounded-xl bg-[#f8f8f6] border border-black/10">
                 {activeCaseStudy.metrics.map(m => (
-                  <div key={m.label}>
-                    <div className="text-base font-bold text-[#0a0a0b] tabular-nums">{m.value}</div>
+                  <div key={m.label} className="min-w-0">
+                    <div className="text-sm sm:text-base font-bold text-[#0a0a0b] tabular-nums break-words">{m.value}</div>
                     <div className="text-xs text-[#71717a]">{m.label}</div>
                   </div>
                 ))}
@@ -2201,7 +2201,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-black/10 bg-[#f8f8f6] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 sm:px-6 py-4 border-t border-black/10 bg-[#f8f8f6] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -2232,7 +2232,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
                 {onSkipToPortfolio && (
                   <button
                     type="button"
@@ -2242,9 +2242,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       setActiveCaseStudy(null);
                       onSkipToPortfolio(targetId);
                     }}
-                    className="px-4 py-2 rounded-full border border-black/20 bg-white hover:bg-[#ff4d00] hover:border-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-full border border-black/20 bg-white hover:bg-[#ff4d00] hover:border-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 sm:whitespace-nowrap max-w-full transition-colors cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
                     <span>Inspect Full Interactive Case Study →</span>
                   </button>
                 )}

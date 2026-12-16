@@ -166,7 +166,7 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
           </div>
 
           {/* Contact Details Card */}
-          <div className="flex flex-col gap-2.5 bg-[#08080b] print:bg-neutral-50 p-5 rounded-2xl border border-white/10 print:border-neutral-300 text-xs min-w-[260px] self-start">
+          <div className="flex flex-col gap-2.5 bg-[#08080b] print:bg-neutral-50 p-4 sm:p-5 rounded-2xl border border-white/10 print:border-neutral-300 text-xs w-full md:w-auto md:min-w-[260px] self-start">
             <div className="flex items-center gap-2 text-zinc-300 print:text-neutral-800">
               <MapPin className="w-4 h-4 text-[#ff4d00] print:text-neutral-600 shrink-0" />
               <span>{CREATOR_PROFILE.location}</span>
@@ -284,7 +284,7 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
             <a
               href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
               target="_blank"

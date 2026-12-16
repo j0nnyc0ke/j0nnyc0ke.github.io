@@ -781,7 +781,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
         scrollProgressRef.current = el.scrollTop / max;
         registerModalInteraction(0.95);
       }}
-      className="fixed inset-0 z-50 flex justify-center items-start bg-black/15 text-slate-100 overflow-y-auto selection:bg-[#dfb15b] selection:text-[#080d1a] p-2.5 sm:p-6 lg:p-8"
+      className="fixed inset-0 z-50 flex justify-center items-start bg-black/15 text-slate-100 overflow-y-auto overflow-x-hidden overscroll-x-none selection:bg-[#dfb15b] selection:text-[#080d1a] p-2.5 sm:p-6 lg:p-8"
     >
       {/* Background Animated Logo Loop Video (1080p Loop Embedded Behind the Chamber) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -810,7 +810,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
         style={{
           backgroundColor: `rgba(7, 12, 23, ${chamberOpacity})`,
         }}
-        className="relative z-10 max-w-5xl w-full my-3 sm:my-auto border-2 border-red-700/60 rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(220,38,38,0.35)] p-3.5 sm:p-8 lg:p-10 backdrop-blur-md space-y-5 sm:space-y-7 animate-in fade-in zoom-in-95 duration-300 transition-[background-color] duration-300"
+        className="relative z-10 max-w-5xl w-full min-w-0 overflow-hidden my-3 sm:my-auto border-2 border-red-700/60 rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(220,38,38,0.35)] p-3.5 sm:p-8 lg:p-10 backdrop-blur-md space-y-5 sm:space-y-7 animate-in fade-in zoom-in-95 duration-300 transition-[background-color] duration-300"
       >
         {/* Subtle Inner-Chamber Floating Jigsaw Corner Pieces (Gently drift & rotate on modal interaction) */}
         <div
@@ -909,8 +909,8 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
           </div>
 
           {/* Timer & Lock Status */}
-          <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 sm:border-l border-slate-800 pt-3 sm:pt-0 sm:pl-6 shrink-0 gap-2">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col items-stretch sm:items-end justify-center border-t sm:border-t-0 sm:border-l border-slate-800 pt-3 sm:pt-0 sm:pl-6 w-full sm:w-auto shrink-0 gap-2.5 min-w-0">
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
               <div className="text-left sm:text-right">
                 <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
                   Time Remaining
@@ -919,49 +919,53 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                   {formatTime(timeLeft)}
                 </div>
               </div>
-              {onSkipToPortfolio && (
-                <button
-                  id="saw-bow-out-skip-header-btn"
-                  type="button"
-                  onClick={() => {
-                    stopVoice();
-                    stopMoonlightSonata();
-                    soundEngine.playClick();
-                    onSkipToPortfolio();
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-mono font-bold text-[11px] transition cursor-pointer whitespace-nowrap"
-                >
-                  Bow Out · Skip to Portfolio →
-                </button>
-              )}
-              {onDismissWithoutPassing && (
-                <button
-                  id="saw-close-chamber-btn"
-                  onClick={() => {
-                    stopVoice();
-                    onDismissWithoutPassing();
-                  }}
-                  className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-700 hover:border-red-600 transition cursor-pointer"
-                  title="Close Chamber"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+
+              <div className="flex items-center gap-2">
+                <div className="text-xs font-mono font-bold">
+                  {clearanceGranted ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-400 bg-emerald-950/40 border border-emerald-500/50 px-2.5 py-1 rounded-lg">
+                      <Unlock className="w-3.5 h-3.5" />
+                      Unlocked
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-red-400 bg-red-950/30 border border-red-600/40 px-2.5 py-1 rounded-lg">
+                      <Lock className="w-3.5 h-3.5" />
+                      Locked
+                    </span>
+                  )}
+                </div>
+
+                {onDismissWithoutPassing && (
+                  <button
+                    id="saw-close-chamber-btn"
+                    onClick={() => {
+                      stopVoice();
+                      onDismissWithoutPassing();
+                    }}
+                    className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-700 hover:border-red-600 transition cursor-pointer shrink-0"
+                    title="Close Chamber"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="text-xs font-mono font-bold">
-              {clearanceGranted ? (
-                <span className="inline-flex items-center gap-1 text-emerald-400 bg-emerald-950/40 border border-emerald-500/50 px-2.5 py-1 rounded-lg">
-                  <Unlock className="w-3.5 h-3.5" />
-                  Unlocked
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-red-400 bg-red-950/30 border border-red-600/40 px-2.5 py-1 rounded-lg">
-                  <Lock className="w-3.5 h-3.5" />
-                  Locked
-                </span>
-              )}
-            </div>
+            {onSkipToPortfolio && (
+              <button
+                id="saw-bow-out-skip-header-btn"
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  stopMoonlightSonata();
+                  soundEngine.playClick();
+                  onSkipToPortfolio();
+                }}
+                className="w-full sm:w-auto px-3 py-1.5 rounded-lg bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-mono font-bold text-[11px] transition cursor-pointer text-center sm:whitespace-nowrap"
+              >
+                Bow Out · Skip to Portfolio →
+              </button>
+            )}
           </div>
         </div>
 
@@ -1223,9 +1227,9 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                 </div>
               </div>
 
-              <div className="my-4 p-5 rounded-xl bg-black border border-slate-800 flex flex-col items-center justify-center">
+              <div className="my-4 p-4 sm:p-5 rounded-xl bg-black border border-slate-800 flex flex-col items-center justify-center overflow-hidden max-w-full">
                 <div
-                  className="text-2xl sm:text-4xl font-mono font-black tracking-widest text-[#dfb15b] transition-all select-none duration-75 text-center"
+                  className="text-lg sm:text-4xl font-mono font-black tracking-widest text-[#dfb15b] transition-all select-none duration-75 text-center max-w-full"
                   style={{ letterSpacing: `${kerningValue / 4}px` }}
                 >
                   R E C R U I T E R
@@ -1483,7 +1487,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-black/50 p-1 rounded-xl border border-slate-800 text-xs font-mono w-fit">
+            <div className="flex flex-wrap items-center gap-1.5 bg-black/50 p-1 rounded-xl border border-slate-800 text-xs font-mono max-w-full w-fit">
               <button
                 onClick={() => setCanisterFilter('all')}
                 className={`px-3 py-1 rounded-lg transition cursor-pointer font-bold ${
@@ -1579,7 +1583,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             {onSkipToPortfolio && (
               <button
                 id="saw-bow-out-skip-footer-btn"
@@ -1590,24 +1594,24 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
                   soundEngine.playClick();
                   onSkipToPortfolio();
                 }}
-                className="px-4 py-3 rounded-xl bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-bold text-xs font-mono transition flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-3 rounded-xl bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-bold text-xs font-mono transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Bow Out · Skip to 5 Case Studies</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             )}
             <button
               id="saw-enter-site-btn"
               disabled={!clearanceGranted}
               onClick={handleEnterPlatform}
-              className={`px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition ${
+              className={`w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition ${
                 clearanceGranted
                   ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-lg shadow-emerald-500/30 cursor-pointer'
                   : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
               }`}
             >
               <span>Enter Arcade &amp; Portfolio</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>
@@ -1615,8 +1619,8 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
 
       {/* ARTIFACT INSPECTION LIGHTBOX MODAL */}
       {inspectingArtifact && (
-        <div className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="max-w-3xl w-full bg-[#090e1b] border border-amber-500/40 rounded-2xl p-5 space-y-4 shadow-2xl relative animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-x-hidden overflow-y-auto">
+          <div className="max-w-3xl w-full min-w-0 bg-[#090e1b] border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl relative animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div>
                 <div className="text-[10px] font-mono text-[#dfb15b] uppercase font-bold">

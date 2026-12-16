@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { soundEngine } from '../game/audio';
+import { isSoftwareWebGL, blurActiveNonInputElement } from '../utils/webglUtils';
 import {
   Gamepad2,
   Trophy,
@@ -97,35 +98,41 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
     stateRef.current.cvUnlocked = initialCvEarned;
   }, [initialCvEarned]);
 
+  const onScoreUpdateRef = useRef(onScoreUpdate);
+  useEffect(() => {
+    onScoreUpdateRef.current = onScoreUpdate;
+  }, [onScoreUpdate]);
+
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    // 1. SCENE & CAMERA SETUP
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x070709, 0.025);
 
     const camera = new THREE.PerspectiveCamera(
       60,
-      container.clientWidth / container.clientHeight,
+      Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.1,
       1000
     );
     camera.position.set(0, 0, 12);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
-    const gl = renderer.getContext();
-    const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
-    const glRendererStr = debugInfo ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)) : '';
-    const isSoftwareGl = /SwiftShader|llvmpipe|Microsoft Basic Render/i.test(glRendererStr);
+    const isSoftwareGl = isSoftwareWebGL();
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: true,
+        powerPreference: 'default',
+      });
+    } catch {
+      return;
+    }
 
     renderer.setSize(container.clientWidth || 800, container.clientHeight || 540);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    container.replaceChildren(renderer.domElement);
 
     // 2. LIGHTING
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
@@ -230,24 +237,36 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
       'HeartNeuro Spatial',
     ];
 
+    // Shared reusable geometries & materials for bullets, tokens, and obstacles
+    const tokenGeo = new THREE.OctahedronGeometry(0.75);
+    const tokenMat = new THREE.MeshStandardMaterial({
+      color: 0xff8c42,
+      emissive: 0xff4d00,
+      emissiveIntensity: 0.9,
+      roughness: 0.2,
+      metalness: 0.8,
+    });
+    const obstacleGeo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
+    const obstacleMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      emissive: 0x7f1d1d,
+      emissiveIntensity: 0.8,
+      wireframe: false,
+      roughness: 0.4,
+    });
+    const bulletGeo = new THREE.SphereGeometry(0.18, 8, 8);
+    const bulletMat = new THREE.MeshBasicMaterial({ color: 0xf8f8f6 });
+
     // Spawn Helper
     const spawnEntity = () => {
-      const isToken = Math.random() > 0.45; // 55% tokens, 45% obstacles
+      if (entities.length >= 28) return;
+      const isToken = Math.random() > 0.45;
       const spawnX = (Math.random() - 0.5) * 14;
       const spawnY = (Math.random() - 0.5) * 6 - 0.5;
       const spawnZ = -60;
 
       if (isToken) {
-        // Collectible Craft Token (Glowing Octahedron)
-        const geo = new THREE.OctahedronGeometry(0.75);
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0xff8c42,
-          emissive: 0xff4d00,
-          emissiveIntensity: 0.9,
-          roughness: 0.2,
-          metalness: 0.8,
-        });
-        const mesh = new THREE.Mesh(geo, mat);
+        const mesh = new THREE.Mesh(tokenGeo, tokenMat);
         mesh.position.set(spawnX, spawnY, spawnZ);
         scene.add(mesh);
 
@@ -261,16 +280,7 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
           rotationSpeed: new THREE.Vector3(0.03, 0.05, 0.02),
         });
       } else {
-        // Obstacle: Crimson ATS Rejection Drone
-        const geo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0xdc2626,
-          emissive: 0x7f1d1d,
-          emissiveIntensity: 0.8,
-          wireframe: false,
-          roughness: 0.4,
-        });
-        const mesh = new THREE.Mesh(geo, mat);
+        const mesh = new THREE.Mesh(obstacleGeo, obstacleMat);
         mesh.position.set(spawnX, spawnY, spawnZ);
         scene.add(mesh);
 
@@ -289,9 +299,11 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
     // Shoot Bullet Function
     const shootBullet = () => {
       if (!stateRef.current.isPlaying || stateRef.current.gameOver) return;
+      if (bullets.length >= 40) {
+        const oldest = bullets.shift();
+        if (oldest) scene.remove(oldest.mesh);
+      }
       soundEngine.playShoot();
-      const bulletGeo = new THREE.SphereGeometry(0.18, 8, 8);
-      const bulletMat = new THREE.MeshBasicMaterial({ color: 0xf8f8f6 });
       const bulletMesh = new THREE.Mesh(bulletGeo, bulletMat);
       bulletMesh.position.copy(playerGroup.position);
       bulletMesh.position.z -= 0.5;
@@ -305,6 +317,7 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
     // Pointer move listener
     const handlePointerMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
       stateRef.current.mouse = { x: x * 6, y: y * 3 - 1.5 };
@@ -312,6 +325,7 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
 
     // Pointer click listener to shoot
     const handlePointerDown = () => {
+      blurActiveNonInputElement();
       if (stateRef.current.isPlaying && !stateRef.current.gameOver) {
         shootBullet();
       }
@@ -320,7 +334,7 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
     container.addEventListener('mousemove', handlePointerMove);
     container.addEventListener('mousedown', handlePointerDown);
 
-    // Keyboard controls (Space = Shoot)
+    // Keyboard controls (Space = Shoot, prevent keyup/keydown button triggers)
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -329,14 +343,31 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
       ) {
         return;
       }
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.code === 'Enter') {
         if (stateRef.current.isPlaying && !stateRef.current.gameOver) {
           e.preventDefault();
-          shootBullet();
+          if (e.code === 'Space') shootBullet();
         }
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target as HTMLElement)?.isContentEditable
+      ) {
+        return;
+      }
+      if (
+        (e.code === 'Space' || e.code === 'Enter') &&
+        stateRef.current.isPlaying &&
+        !stateRef.current.gameOver
+      ) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
+    window.addEventListener('keyup', handleKeyUp, { passive: false });
 
     resetSceneEntitiesRef.current = () => {
       bullets.forEach(b => scene.remove(b.mesh));
@@ -348,27 +379,60 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
 
     // 6. MAIN GAME ANIMATION LOOP
     let animationFrameId: number | null = null;
+    let disposed = false;
+    let contextLost = false;
+    let isVisible = true;
     const clock = new THREE.Clock();
+
+    const startIfVisible = () => {
+      if (disposed || contextLost || document.hidden || !isVisible) return;
+      if (animationFrameId === null) {
+        clock.getDelta();
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      entries => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible) startIfVisible();
+      },
+      { threshold: 0.05 }
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) startIfVisible();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
+      contextLost = true;
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
       }
     };
     const handleContextRestored = () => {
-      if (animationFrameId === null) {
-        animationFrameId = requestAnimationFrame(animate);
-      }
+      contextLost = false;
+      startIfVisible();
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
     const animate = () => {
+      if (disposed || contextLost || document.hidden || !isVisible) {
+        animationFrameId = null;
+        return;
+      }
       animationFrameId = requestAnimationFrame(animate);
 
-      const delta = clock.getDelta();
+      const rawDelta = clock.getDelta();
+      const delta = Math.min(Math.max(rawDelta, 0), 0.05);
+      const frameScale = delta * 60;
       const state = stateRef.current;
 
       if (!state.isPlaying || state.gameOver) {
@@ -417,20 +481,17 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
       // Update Bullets
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        b.mesh.position.add(b.velocity);
+        b.mesh.position.addScaledVector(b.velocity, frameScale);
 
-        // Remove if off screen
         if (b.mesh.position.z < -70) {
           scene.remove(b.mesh);
           bullets.splice(i, 1);
           continue;
         }
 
-        // Bullet vs Entity collision
         for (let j = entities.length - 1; j >= 0; j--) {
           const ent = entities[j];
           if (b.mesh.position.distanceTo(ent.mesh.position) < 1.6) {
-            // Hit!
             soundEngine.playHit();
             scene.remove(b.mesh);
             bullets.splice(i, 1);
@@ -440,51 +501,10 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
               scene.remove(ent.mesh);
               entities.splice(j, 1);
 
-              // Update Score
-              setScore(prev => {
-                const nextScore = prev + ent.points;
-                state.score = nextScore;
-                if (onScoreUpdate) onScoreUpdate(nextScore);
-
-                // Check unlocks via mutable ref so audio never fires repeatedly
-                if (nextScore >= PORTFOLIO_SCORE && !state.portfolioUnlocked) {
-                  state.portfolioUnlocked = true;
-                  setPortfolioUnlocked(true);
-                  soundEngine.playLevelUp();
-                }
-                if (nextScore >= CV_SCORE && !state.cvUnlocked) {
-                  state.cvUnlocked = true;
-                  setCvUnlocked(true);
-                  soundEngine.playLevelUp();
-                }
-                return nextScore;
-              });
-            }
-            break;
-          }
-        }
-      }
-
-      // Update Entities
-      for (let i = entities.length - 1; i >= 0; i--) {
-        const ent = entities[i];
-        ent.mesh.position.z += ent.speed;
-        ent.mesh.rotation.x += ent.rotationSpeed.x;
-        ent.mesh.rotation.y += ent.rotationSpeed.y;
-
-        // Player vs Entity collision
-        const distToPlayer = ent.mesh.position.distanceTo(playerGroup.position);
-        if (distToPlayer < 1.8) {
-          if (ent.type === 'craft_token') {
-            // Collected craft token!
-            soundEngine.playPowerup();
-            scene.remove(ent.mesh);
-            entities.splice(i, 1);
-
-            setScore(prev => {
-              const nextScore = prev + ent.points;
+              const nextScore = state.score + ent.points;
               state.score = nextScore;
-              if (onScoreUpdate) onScoreUpdate(nextScore);
+              setScore(nextScore);
+              onScoreUpdateRef.current?.(nextScore);
 
               if (nextScore >= PORTFOLIO_SCORE && !state.portfolioUnlocked) {
                 state.portfolioUnlocked = true;
@@ -496,29 +516,61 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
                 setCvUnlocked(true);
                 soundEngine.playLevelUp();
               }
-              return nextScore;
-            });
+            }
+            break;
+          }
+        }
+      }
+
+      // Update Entities
+      for (let i = entities.length - 1; i >= 0; i--) {
+        const ent = entities[i];
+        ent.mesh.position.z += ent.speed * frameScale;
+        ent.mesh.rotation.x += ent.rotationSpeed.x * frameScale;
+        ent.mesh.rotation.y += ent.rotationSpeed.y * frameScale;
+
+        const distToPlayer = ent.mesh.position.distanceTo(playerGroup.position);
+        if (distToPlayer < 1.8) {
+          if (ent.type === 'craft_token') {
+            soundEngine.playPowerup();
+            scene.remove(ent.mesh);
+            entities.splice(i, 1);
+
+            const nextScore = state.score + ent.points;
+            state.score = nextScore;
+            setScore(nextScore);
+            onScoreUpdateRef.current?.(nextScore);
+
+            if (nextScore >= PORTFOLIO_SCORE && !state.portfolioUnlocked) {
+              state.portfolioUnlocked = true;
+              setPortfolioUnlocked(true);
+              soundEngine.playLevelUp();
+            }
+            if (nextScore >= CV_SCORE && !state.cvUnlocked) {
+              state.cvUnlocked = true;
+              setCvUnlocked(true);
+              soundEngine.playLevelUp();
+            }
             continue;
           } else {
-            // Collided with obstacle
             soundEngine.playHit();
             scene.remove(ent.mesh);
             entities.splice(i, 1);
 
-            setHealth(prev => {
-              const nextHealth = Math.max(0, prev - 20);
-              state.health = nextHealth;
-              if (nextHealth <= 0) {
-                soundEngine.playGameOver();
-                setGameOver(true);
-              }
-              return nextHealth;
-            });
+            const nextHealth = Math.max(0, state.health - 20);
+            state.health = nextHealth;
+            setHealth(nextHealth);
+            if (nextHealth <= 0) {
+              soundEngine.playGameOver();
+              state.gameOver = true;
+              state.isPlaying = false;
+              setGameOver(true);
+              setIsPlaying(false);
+            }
             continue;
           }
         }
 
-        // Remove passed entities
         if (ent.mesh.position.z > 14) {
           scene.remove(ent.mesh);
           entities.splice(i, 1);
@@ -530,28 +582,39 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
 
     animate();
 
-    // Resize Handler
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const w = Math.max(1, container.clientWidth);
+      const h = Math.max(1, container.clientHeight);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
 
-    // Cleanup
     return () => {
+      disposed = true;
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
       container.removeEventListener('mousemove', handlePointerMove);
       container.removeEventListener('mousedown', handlePointerDown);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 
-      // Clean scene objects and dispose geometries/materials
       bullets.forEach(b => scene.remove(b.mesh));
       entities.forEach(e => scene.remove(e.mesh));
+      tokenGeo.dispose();
+      tokenMat.dispose();
+      obstacleGeo.dispose();
+      obstacleMat.dispose();
+      bulletGeo.dispose();
+      bulletMat.dispose();
+
       scene.traverse(obj => {
         if ((obj as THREE.Mesh).isMesh || (obj as THREE.Points).isPoints) {
           const r = obj as THREE.Mesh;
@@ -602,7 +665,10 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setAutoFire(!autoFire)}
+            onClick={e => {
+              e.currentTarget.blur();
+              setAutoFire(!autoFire);
+            }}
             className={`px-4 py-2 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition cursor-pointer ${
               autoFire
                 ? 'bg-[#ff4d00] text-white border-[#ff4d00]'
@@ -621,7 +687,7 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
         <div ref={mountRef} className="w-full h-full cursor-crosshair" />
 
         {/* Top Overlay HUD Bar */}
-        <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
           {/* Score & Integrity */}
           <div className="flex items-center gap-4 bg-[#0a0a0d]/90 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 pointer-events-auto">
             <div className="font-mono">
@@ -709,7 +775,8 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
             <button
               id="three-stage-toggle-play-btn"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playClick();
                 setIsPlaying(prev => !prev);
               }}
@@ -741,7 +808,8 @@ export const ThreeShowcaseStage: React.FC<ThreeShowcaseStageProps> = ({
               <button
                 id="three-stage-start-btn"
                 type="button"
-                onClick={() => {
+                onClick={e => {
+                  e.currentTarget.blur();
                   soundEngine.playClick();
                   setIsPlaying(true);
                 }}

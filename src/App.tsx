@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { DesignInvaders3D } from './game/DesignInvaders3D';
 import { DesignInvadersCanvas } from './game/DesignInvadersCanvas';
 import { AsteroidsCanvas } from './game/AsteroidsCanvas';
 import { PongCanvas } from './game/PongCanvas';
 import { ThreeBackground } from './components/ThreeBackground';
 import { ThreeShowcaseStage } from './components/ThreeShowcaseStage';
+import { GameErrorBoundary } from './components/GameErrorBoundary';
 import { PortfolioViewer } from './components/PortfolioViewer';
 import { CVViewer } from './components/CVViewer';
 import { LeaderboardModal } from './components/LeaderboardModal';
@@ -78,6 +79,20 @@ export default function App() {
     fraction: string;
     caseStudyCount: number;
   } | null>(null);
+  const playedGamesRef = useRef<string[]>(playedGames);
+  const progressionToastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    playedGamesRef.current = playedGames;
+  }, [playedGames]);
+
+  useEffect(() => {
+    return () => {
+      if (progressionToastTimerRef.current !== null) {
+        window.clearTimeout(progressionToastTimerRef.current);
+      }
+    };
+  }, []);
 
   // Entry site flow: start as white luxury CV portfolio, then after 3 clicks flash parody error,
   // run a non-blocking 10s corner clock countdown, and transition via CRT static into Jigsaw Protocol.
@@ -163,46 +178,53 @@ export default function App() {
     }
   }, [playedGames]);
 
-  // Handle unique game played progression event
+  // Handle unique game played progression event (free of updater side-effects for React StrictMode)
   const handleGamePlayed = (gameId: string) => {
-    setPlayedGames(prev => {
-      if (prev.includes(gameId)) return prev;
-      const next = [...prev, gameId];
-      try {
-        localStorage.setItem('coke_unique_games_played', JSON.stringify(next));
-      } catch {}
+    const current = playedGamesRef.current;
+    if (current.includes(gameId)) return;
 
-      const uniqueCount = next.length;
-      let unlockedSliceCount = 0;
-      if (uniqueCount === 1) unlockedSliceCount = Math.ceil(PORTFOLIO_PROJECTS.length / 3);
-      else if (uniqueCount === 2) unlockedSliceCount = Math.ceil((PORTFOLIO_PROJECTS.length * 2) / 3);
-      else if (uniqueCount >= 3) {
-        unlockedSliceCount = PORTFOLIO_PROJECTS.length;
-        setPortfolioEarned(true);
-        try { localStorage.setItem('coke_portfolio_earned', 'true'); } catch {}
-      }
+    const next = [...current, gameId];
+    playedGamesRef.current = next;
+    setPlayedGames(next);
+    try {
+      localStorage.setItem('coke_unique_games_played', JSON.stringify(next));
+    } catch {}
 
-      const projectsToUnlock = PORTFOLIO_PROJECTS.slice(0, unlockedSliceCount).map(p => p.id);
-      setUnlockedProjects(existing => Array.from(new Set([...existing, ...projectsToUnlock])));
+    const uniqueCount = next.length;
+    let unlockedSliceCount = 0;
+    if (uniqueCount === 1) unlockedSliceCount = Math.ceil(PORTFOLIO_PROJECTS.length / 3);
+    else if (uniqueCount === 2) unlockedSliceCount = Math.ceil((PORTFOLIO_PROJECTS.length * 2) / 3);
+    else if (uniqueCount >= 3) {
+      unlockedSliceCount = PORTFOLIO_PROJECTS.length;
+      setPortfolioEarned(true);
+      try { localStorage.setItem('coke_portfolio_earned', 'true'); } catch {}
+    }
 
-      soundEngine.playLevelUp();
+    const projectsToUnlock = PORTFOLIO_PROJECTS.slice(0, unlockedSliceCount).map(p => p.id);
+    setUnlockedProjects(existing => Array.from(new Set([...existing, ...projectsToUnlock])));
 
-      const gameNames: Record<string, string> = {
-        '3d-invaders': 'Design Invaders 3D',
-        '2d-invaders': 'Design Invaders 2D',
-        'asteroids': 'Vector Asteroids',
-        'pong': 'Pong vs A.T.S. Bot',
-      };
+    soundEngine.playLevelUp();
 
-      setProgressionToast({
-        gameName: gameNames[gameId] || gameId,
-        fraction: `${Math.min(3, uniqueCount)}/3`,
-        caseStudyCount: unlockedSliceCount,
-      });
+    const gameNames: Record<string, string> = {
+      '3d-invaders': 'Design Invaders 3D',
+      '2d-invaders': 'Design Invaders 2D',
+      'asteroids': 'Vector Asteroids',
+      'pong': 'Pong vs A.T.S. Bot',
+    };
 
-      setTimeout(() => setProgressionToast(null), 5000);
-      return next;
+    setProgressionToast({
+      gameName: gameNames[gameId] || gameId,
+      fraction: `${Math.min(3, uniqueCount)}/3`,
+      caseStudyCount: unlockedSliceCount,
     });
+
+    if (progressionToastTimerRef.current !== null) {
+      window.clearTimeout(progressionToastTimerRef.current);
+    }
+    progressionToastTimerRef.current = window.setTimeout(() => {
+      setProgressionToast(null);
+      progressionToastTimerRef.current = null;
+    }, 5000);
   };
 
   useEffect(() => {
@@ -407,11 +429,14 @@ export default function App() {
         />
       </div>
 
-      {/* Dynamic Ambient 3D Background */}
-      <ThreeBackground
-        reducedMotion={settings.reducedMotion}
-        intensity={currentView === '3d' ? 'immersive' : 'ambient'}
-      />
+      {/* Dynamic Ambient 3D Background (mounted after gatekeeper dismissal; paused during 2D games & modals) */}
+      {gatekeeperDismissed && (
+        <ThreeBackground
+          reducedMotion={settings.reducedMotion}
+          intensity={currentView === '3d' ? 'immersive' : 'ambient'}
+          paused={currentView === '2d' || showGatekeeperModal || showLeaderboard}
+        />
+      )}
 
       {/* Motion-Reactive Cursor Trail (Appears exclusively in 3D and 2D Arcade views; respects reducedMotion) */}
       <MotionCursorTrail
@@ -426,7 +451,8 @@ export default function App() {
           <button
             id="brand-header-home-btn"
             type="button"
-            onClick={() => {
+            onClick={e => {
+              e.currentTarget.blur();
               soundEngine.playClick();
               setCurrentView('3d');
               window.scrollTo({ top: 0, behavior: settings.reducedMotion ? 'auto' : 'smooth' });
@@ -452,7 +478,8 @@ export default function App() {
             <button
               id="nav-tab-3d"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playClick();
                 setCurrentView('3d');
               }}
@@ -468,7 +495,8 @@ export default function App() {
             <button
               id="nav-tab-2d"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playClick();
                 setCurrentView('2d');
               }}
@@ -484,7 +512,8 @@ export default function App() {
             <button
               id="nav-tab-portfolio"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playClick();
                 setCurrentView('portfolio');
               }}
@@ -503,7 +532,8 @@ export default function App() {
             <button
               id="nav-tab-cv"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playClick();
                 handleOpenCV();
               }}
@@ -522,7 +552,8 @@ export default function App() {
             <button
               id="header-recruiter-gatekeeper-btn"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playSawClank();
                 setShowGatekeeperModal(true);
               }}
@@ -536,7 +567,10 @@ export default function App() {
             <button
               id="header-leaderboard-btn"
               type="button"
-              onClick={() => setShowLeaderboard(true)}
+              onClick={e => {
+                e.currentTarget.blur();
+                setShowLeaderboard(true);
+              }}
               className="p-1.5 sm:px-3 sm:py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition flex items-center gap-1.5 text-xs font-mono cursor-pointer"
               title="Arcade Hall of Fame"
             >
@@ -549,7 +583,8 @@ export default function App() {
             <button
               id="header-sound-btn"
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 const muted = soundEngine.toggleMute();
                 handleUpdateSettings({ soundEnabled: !muted });
               }}
@@ -567,7 +602,10 @@ export default function App() {
             <button
               id="header-settings-toggle-btn"
               type="button"
-              onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+              onClick={e => {
+                e.currentTarget.blur();
+                setShowSettingsMenu(!showSettingsMenu);
+              }}
               className="p-1.5 sm:p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
               title="Accessibility & Display Settings"
               aria-label="Accessibility & Display Settings"
@@ -577,7 +615,8 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 soundEngine.playClick();
                 handleOpenCV();
               }}
@@ -596,7 +635,10 @@ export default function App() {
         >
           <button
             type="button"
-            onClick={() => setCurrentView('3d')}
+            onClick={e => {
+              e.currentTarget.blur();
+              setCurrentView('3d');
+            }}
             className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === '3d' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
@@ -606,7 +648,10 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setCurrentView('2d')}
+            onClick={e => {
+              e.currentTarget.blur();
+              setCurrentView('2d');
+            }}
             className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === '2d' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
@@ -616,7 +661,10 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setCurrentView('portfolio')}
+            onClick={e => {
+              e.currentTarget.blur();
+              setCurrentView('portfolio');
+            }}
             className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === 'portfolio' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
@@ -627,7 +675,10 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => handleOpenCV()}
+            onClick={e => {
+              e.currentTarget.blur();
+              handleOpenCV();
+            }}
             className={`py-1 px-1.5 flex items-center gap-1 whitespace-nowrap ${
               currentView === 'cv' ? 'text-[#ff4d00] font-semibold' : 'text-zinc-400'
             }`}
@@ -685,7 +736,7 @@ export default function App() {
       {/* MAIN CONTAINER CONTENT */}
       <main className="flex-1 w-full">
         {/* VIEW 1: DARK-MODE ARCHITECTURAL HERO + 3D SPATIAL EXPERIENCE */}
-        {currentView === '3d' && (
+        {gatekeeperDismissed && currentView === '3d' && (
           <div className="animate-in fade-in duration-300">
             {/* HERO SECTION: DARK-MODE EQUIVALENT OF INTRO SITE */}
             <section className="relative w-full min-h-[calc(100dvh-5rem)] flex flex-col justify-between border-b border-white/10 overflow-hidden bg-[#070709]/85">
@@ -789,7 +840,8 @@ export default function App() {
                     <div className="pt-2 flex flex-wrap items-center gap-3">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={e => {
+                          e.currentTarget.blur();
                           soundEngine.playClick();
                           document.getElementById('invaders-3d-stage')?.scrollIntoView({
                             behavior: settings.reducedMotion ? 'auto' : 'smooth',
@@ -902,7 +954,10 @@ export default function App() {
                     <button
                       id="switch-to-2d-mode-btn"
                       type="button"
-                      onClick={() => setCurrentView('2d')}
+                      onClick={e => {
+                        e.currentTarget.blur();
+                        setCurrentView('2d');
+                      }}
                       className="px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 border border-white/10 hover:border-[#ff4d00] transition flex items-center gap-2 cursor-pointer"
                     >
                       <Gamepad2 className="w-3.5 h-3.5 text-[#ff4d00]" />
@@ -911,7 +966,10 @@ export default function App() {
                     <button
                       id="hero-open-cv-btn"
                       type="button"
-                      onClick={handleOpenCV}
+                      onClick={e => {
+                        e.currentTarget.blur();
+                        handleOpenCV();
+                      }}
                       className="px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white transition flex items-center gap-2 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -921,29 +979,33 @@ export default function App() {
                 </div>
 
                 {/* 3D Game Canvas & Controls */}
-                <DesignInvaders3D
-                  onOpenPortfolio={handleOpenPortfolioWithProject}
-                  onOpenLeaderboard={() => setShowLeaderboard(true)}
-                  settings={settings}
-                  onUpdateSettings={handleUpdateSettings}
-                  unlockedProjects={unlockedProjects}
-                  onUnlockProject={handleUnlockProject}
-                  onScoreUpdate={handleScoreUpdate}
-                  onGamePlayed={() => handleGamePlayed('3d-invaders')}
-                />
+                <GameErrorBoundary title="Design Invaders 3D">
+                  <DesignInvaders3D
+                    onOpenPortfolio={handleOpenPortfolioWithProject}
+                    onOpenLeaderboard={() => setShowLeaderboard(true)}
+                    settings={settings}
+                    onUpdateSettings={handleUpdateSettings}
+                    unlockedProjects={unlockedProjects}
+                    onUnlockProject={handleUnlockProject}
+                    onScoreUpdate={handleScoreUpdate}
+                    onGamePlayed={() => handleGamePlayed('3d-invaders')}
+                  />
+                </GameErrorBoundary>
               </section>
 
               {/* 3D WebGL Showcase Stage */}
               <section className="pt-10 border-t border-white/10">
-                <ThreeShowcaseStage
-                  onSelectProject={handleOpenPortfolioWithProject}
-                  onOpenCV={handleOpenCV}
-                  reducedMotion={settings.reducedMotion}
-                  onScoreUpdate={handleScoreUpdate}
-                  portfolioEarned={portfolioEarned}
-                  cvEarned={cvEarned}
-                  isGatekeeperActive={!gatekeeperDismissed || showGatekeeperModal}
-                />
+                <GameErrorBoundary title="3D Spatial Showcase Stage">
+                  <ThreeShowcaseStage
+                    onSelectProject={handleOpenPortfolioWithProject}
+                    onOpenCV={handleOpenCV}
+                    reducedMotion={settings.reducedMotion}
+                    onScoreUpdate={handleScoreUpdate}
+                    portfolioEarned={portfolioEarned}
+                    cvEarned={cvEarned}
+                    isGatekeeperActive={!gatekeeperDismissed || showGatekeeperModal}
+                  />
+                </GameErrorBoundary>
               </section>
             </div>
           </div>
@@ -996,7 +1058,10 @@ export default function App() {
               <button
                 id="arcade-tab-asteroids"
                 type="button"
-                onClick={() => setActive2dGame('asteroids')}
+                onClick={e => {
+                  e.currentTarget.blur();
+                  setActive2dGame('asteroids');
+                }}
                 className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border cursor-pointer max-w-full ${
                   active2dGame === 'asteroids'
                     ? 'bg-white text-[#0a0a0b] border-white'
@@ -1013,7 +1078,10 @@ export default function App() {
               <button
                 id="arcade-tab-pong"
                 type="button"
-                onClick={() => setActive2dGame('pong')}
+                onClick={e => {
+                  e.currentTarget.blur();
+                  setActive2dGame('pong');
+                }}
                 className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border cursor-pointer max-w-full ${
                   active2dGame === 'pong'
                     ? 'bg-white text-[#0a0a0b] border-white'
@@ -1030,7 +1098,10 @@ export default function App() {
               <button
                 id="arcade-tab-invaders"
                 type="button"
-                onClick={() => setActive2dGame('invaders')}
+                onClick={e => {
+                  e.currentTarget.blur();
+                  setActive2dGame('invaders');
+                }}
                 className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 border cursor-pointer max-w-full ${
                   active2dGame === 'invaders'
                     ? 'bg-white text-[#0a0a0b] border-white'
@@ -1047,43 +1118,49 @@ export default function App() {
 
             {/* RENDER CURRENT 2D ARCADE GAME */}
             {active2dGame === 'asteroids' && (
-              <AsteroidsCanvas
-                onOpenPortfolio={handleOpenPortfolioWithProject}
-                onOpenLeaderboard={() => setShowLeaderboard(true)}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                onGamePlayed={() => handleGamePlayed('asteroids')}
-                onScoreUpdate={handleScoreUpdate}
-                unlockedCount={unlockedProjects.length}
-              />
+              <GameErrorBoundary title="Vector Asteroids 2D">
+                <AsteroidsCanvas
+                  onOpenPortfolio={handleOpenPortfolioWithProject}
+                  onOpenLeaderboard={() => setShowLeaderboard(true)}
+                  settings={settings}
+                  onUpdateSettings={handleUpdateSettings}
+                  onGamePlayed={() => handleGamePlayed('asteroids')}
+                  onScoreUpdate={handleScoreUpdate}
+                  unlockedCount={unlockedProjects.length}
+                />
+              </GameErrorBoundary>
             )}
 
             {active2dGame === 'pong' && (
-              <PongCanvas
-                onUnlockCV={() => {
-                  setCvEarned(true);
-                  try {
-                    localStorage.setItem('coke_cv_earned', 'true');
-                  } catch {}
-                }}
-                onNavigateToCV={handleOpenCV}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                onGamePlayed={() => handleGamePlayed('pong')}
-              />
+              <GameErrorBoundary title="Pong vs A.T.S. Bot">
+                <PongCanvas
+                  onUnlockCV={() => {
+                    setCvEarned(true);
+                    try {
+                      localStorage.setItem('coke_cv_earned', 'true');
+                    } catch {}
+                  }}
+                  onNavigateToCV={handleOpenCV}
+                  settings={settings}
+                  onUpdateSettings={handleUpdateSettings}
+                  onGamePlayed={() => handleGamePlayed('pong')}
+                />
+              </GameErrorBoundary>
             )}
 
             {active2dGame === 'invaders' && (
-              <DesignInvadersCanvas
-                onOpenPortfolio={handleOpenPortfolioWithProject}
-                onOpenLeaderboard={() => setShowLeaderboard(true)}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                unlockedProjects={unlockedProjects}
-                onUnlockProject={handleUnlockProject}
-                onScoreUpdate={handleScoreUpdate}
-                onGamePlayed={() => handleGamePlayed('2d-invaders')}
-              />
+              <GameErrorBoundary title="Design Invaders 2D">
+                <DesignInvadersCanvas
+                  onOpenPortfolio={handleOpenPortfolioWithProject}
+                  onOpenLeaderboard={() => setShowLeaderboard(true)}
+                  settings={settings}
+                  onUpdateSettings={handleUpdateSettings}
+                  unlockedProjects={unlockedProjects}
+                  onUnlockProject={handleUnlockProject}
+                  onScoreUpdate={handleScoreUpdate}
+                  onGamePlayed={() => handleGamePlayed('2d-invaders')}
+                />
+              </GameErrorBoundary>
             )}
           </div>
         )}

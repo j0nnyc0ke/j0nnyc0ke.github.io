@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { AccessibilitySettings } from './types';
 import { soundEngine } from './audio';
 import { saveScore } from './leaderboard';
+import { blurActiveNonInputElement } from '../utils/webglUtils';
 import {
   Trophy,
   Volume2,
@@ -198,6 +199,7 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
 
   // Start new game
   const startGame = useCallback(() => {
+    blurActiveNonInputElement();
     soundEngine.playClick();
     shipRef.current = {
       x: CANVAS_WIDTH / 2,
@@ -351,8 +353,8 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
       }
 
       if (
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyH', 'ShiftLeft', 'ShiftRight'].includes(e.code) ||
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'Enter', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyH', 'ShiftLeft', 'ShiftRight'].includes(e.code) ||
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)
       ) {
         e.preventDefault();
       }
@@ -393,8 +395,8 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
       }
 
       if (
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code) ||
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'Enter', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code) ||
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)
       ) {
         e.preventDefault();
       }
@@ -437,7 +439,31 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const gameLoop = () => {
+    let isVisibleInViewport = true;
+    const containerEl = containerRef.current;
+    const observer =
+      containerEl && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            entries => {
+              isVisibleInViewport = entries[0]?.isIntersecting ?? true;
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    if (observer && containerEl) observer.observe(containerEl);
+
+    let lastFrameTime = performance.now();
+
+    const gameLoop = (now: number) => {
+      const elapsedMs = now - lastFrameTime;
+      lastFrameTime = now;
+
+      if (document.hidden || !isVisibleInViewport) {
+        animationFrameId.current = requestAnimationFrame(gameLoop);
+        return;
+      }
+
+      const frameScale = Math.min(Math.max(elapsedMs / 16.667, 0.25), 2.5);
       const currentSettings = settingsRef.current;
       const currentGameState = gameStateRef.current;
 
@@ -465,37 +491,40 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
         const ship = shipRef.current;
 
         // Ship rotation
-        if (ship.isRotatingLeft) ship.angle -= ship.rotationSpeed;
-        if (ship.isRotatingRight) ship.angle += ship.rotationSpeed;
+        if (ship.isRotatingLeft) ship.angle -= ship.rotationSpeed * frameScale;
+        if (ship.isRotatingRight) ship.angle += ship.rotationSpeed * frameScale;
 
         // Ship thrust
         if (ship.isThrusting) {
-          ship.vx += Math.cos(ship.angle) * ship.thrustPower;
-          ship.vy += Math.sin(ship.angle) * ship.thrustPower;
+          ship.vx += Math.cos(ship.angle) * ship.thrustPower * frameScale;
+          ship.vy += Math.sin(ship.angle) * ship.thrustPower * frameScale;
 
           // Sound trigger & exhaust particles
           if (Math.random() > 0.5) soundEngine.playThrust();
 
-          const exhaustX = ship.x - Math.cos(ship.angle) * ship.radius * 0.9;
-          const exhaustY = ship.y - Math.sin(ship.angle) * ship.radius * 0.9;
-          particlesRef.current.push({
-            x: exhaustX,
-            y: exhaustY,
-            vx: -Math.cos(ship.angle) * 3 + (Math.random() - 0.5) * 1.5,
-            vy: -Math.sin(ship.angle) * 3 + (Math.random() - 0.5) * 1.5,
-            life: 0,
-            maxLife: 15,
-            color: '#f97316',
-          });
+          if (particlesRef.current.length < 120) {
+            const exhaustX = ship.x - Math.cos(ship.angle) * ship.radius * 0.9;
+            const exhaustY = ship.y - Math.sin(ship.angle) * ship.radius * 0.9;
+            particlesRef.current.push({
+              x: exhaustX,
+              y: exhaustY,
+              vx: -Math.cos(ship.angle) * 3 + (Math.random() - 0.5) * 1.5,
+              vy: -Math.sin(ship.angle) * 3 + (Math.random() - 0.5) * 1.5,
+              life: 0,
+              maxLife: 15,
+              color: '#f97316',
+            });
+          }
         }
 
-        // Apply friction
-        ship.vx *= ship.friction;
-        ship.vy *= ship.friction;
+        // Apply frame-rate independent friction
+        const damp = Math.pow(ship.friction, frameScale);
+        ship.vx *= damp;
+        ship.vy *= damp;
 
         // Move ship
-        ship.x += ship.vx;
-        ship.y += ship.vy;
+        ship.x += ship.vx * frameScale;
+        ship.y += ship.vy * frameScale;
 
         // Screen wrap
         if (ship.x < 0) ship.x = CANVAS_WIDTH;
@@ -503,7 +532,9 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
         if (ship.y < 0) ship.y = CANVAS_HEIGHT;
         else if (ship.y > CANVAS_HEIGHT) ship.y = 0;
 
-        if (ship.invulnerableTime > 0) ship.invulnerableTime--;
+        if (ship.invulnerableTime > 0) {
+          ship.invulnerableTime = Math.max(0, ship.invulnerableTime - frameScale);
+        }
 
         // Auto-fire if enabled in settings
         if (currentSettings.autoFire && Date.now() - ship.lastFireTime > 250) {
@@ -512,9 +543,9 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
 
         // Update Bullets
         bulletsRef.current = bulletsRef.current.filter(b => {
-          b.x += b.vx;
-          b.y += b.vy;
-          b.life++;
+          b.x += b.vx * frameScale;
+          b.y += b.vy * frameScale;
+          b.life += frameScale;
 
           // Wrap bullets
           if (b.x < 0) b.x = CANVAS_WIDTH;
@@ -527,8 +558,8 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
 
         // Update Asteroids
         asteroidsRef.current.forEach(ast => {
-          ast.x += ast.vx;
-          ast.y += ast.vy;
+          ast.x += ast.vx * frameScale;
+          ast.y += ast.vy * frameScale;
 
           // Wrap asteroids
           if (ast.x < -ast.radius) ast.x = CANVAS_WIDTH + ast.radius;
@@ -621,9 +652,9 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
 
       // Update Particles
       particlesRef.current = particlesRef.current.filter(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life++;
+        p.x += p.vx * frameScale;
+        p.y += p.vy * frameScale;
+        p.life += frameScale;
         return p.life < p.maxLife;
       });
 
@@ -753,6 +784,7 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
 
     animationFrameId.current = requestAnimationFrame(gameLoop);
     return () => {
+      if (observer) observer.disconnect();
       if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
     };
   }, [fireBullet, splitAsteroid, spawnAsteroidWave]);
@@ -792,7 +824,10 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
           {(gameState === 'playing' || gameState === 'paused') && (
             <button
               type="button"
-              onClick={() => setGameState(prev => (prev === 'playing' ? 'paused' : 'playing'))}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState(prev => (prev === 'playing' ? 'paused' : 'playing'));
+              }}
               className="px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center gap-1 cursor-pointer"
             >
               <Pause className="w-3 h-3" />
@@ -802,7 +837,8 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
 
           <button
             type="button"
-            onClick={() => {
+            onClick={e => {
+              e.currentTarget.blur();
               const muted = soundEngine.toggleMute();
               onUpdateSettings({ soundEnabled: !muted });
             }}
@@ -820,7 +856,8 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
           ref={canvasRef}
           width={CANVAS_WIDTH}
           height={CANVAS_HEIGHT}
-          className="w-full h-full object-contain"
+          onPointerDown={() => blurActiveNonInputElement()}
+          className="w-full h-full object-contain touch-none"
         />
 
         {/* Start / Menu Screen */}
@@ -870,7 +907,10 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
             <h4 className="font-architectural-display text-xl font-bold text-white">SIMULATION PAUSED</h4>
             <button
               type="button"
-              onClick={() => setGameState('playing')}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState('playing');
+              }}
               className="px-6 py-2.5 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-semibold text-xs transition cursor-pointer"
             >
               Resume Game
@@ -954,25 +994,31 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
       </div>
 
       {/* On-Screen Mobile Controls */}
-      <div className="w-full bg-[#0c0c10] border-t border-white/10 p-3 flex sm:hidden items-center justify-between gap-2">
+      <div className="w-full bg-[#0c0c10] border-t border-white/10 p-3 flex sm:hidden items-center justify-between gap-2 select-none">
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onMouseDown={() => (shipRef.current.isRotatingLeft = true)}
-            onMouseUp={() => (shipRef.current.isRotatingLeft = false)}
-            onTouchStart={() => (shipRef.current.isRotatingLeft = true)}
-            onTouchEnd={() => (shipRef.current.isRotatingLeft = false)}
-            className="w-12 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00]"
+            onPointerDown={() => {
+              blurActiveNonInputElement();
+              shipRef.current.isRotatingLeft = true;
+            }}
+            onPointerUp={() => { shipRef.current.isRotatingLeft = false; }}
+            onPointerLeave={() => { shipRef.current.isRotatingLeft = false; }}
+            onPointerCancel={() => { shipRef.current.isRotatingLeft = false; }}
+            className="w-12 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] touch-none"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <button
             type="button"
-            onMouseDown={() => (shipRef.current.isRotatingRight = true)}
-            onMouseUp={() => (shipRef.current.isRotatingRight = false)}
-            onTouchStart={() => (shipRef.current.isRotatingRight = true)}
-            onTouchEnd={() => (shipRef.current.isRotatingRight = false)}
-            className="w-12 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00]"
+            onPointerDown={() => {
+              blurActiveNonInputElement();
+              shipRef.current.isRotatingRight = true;
+            }}
+            onPointerUp={() => { shipRef.current.isRotatingRight = false; }}
+            onPointerLeave={() => { shipRef.current.isRotatingRight = false; }}
+            onPointerCancel={() => { shipRef.current.isRotatingRight = false; }}
+            className="w-12 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] touch-none"
           >
             <ArrowRight className="w-5 h-5" />
           </button>
@@ -981,26 +1027,35 @@ export const AsteroidsCanvas: React.FC<AsteroidsCanvasProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onMouseDown={() => (shipRef.current.isThrusting = true)}
-            onMouseUp={() => (shipRef.current.isThrusting = false)}
-            onTouchStart={() => (shipRef.current.isThrusting = true)}
-            onTouchEnd={() => (shipRef.current.isThrusting = false)}
-            className="w-12 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00]"
+            onPointerDown={() => {
+              blurActiveNonInputElement();
+              shipRef.current.isThrusting = true;
+            }}
+            onPointerUp={() => { shipRef.current.isThrusting = false; }}
+            onPointerLeave={() => { shipRef.current.isThrusting = false; }}
+            onPointerCancel={() => { shipRef.current.isThrusting = false; }}
+            className="w-12 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] touch-none"
             title="Thrust"
           >
             <ArrowUp className="w-5 h-5" />
           </button>
           <button
             type="button"
-            onClick={fireBullet}
-            className="w-14 h-12 rounded-xl bg-[#ff4d00] text-white font-mono font-bold text-xs flex items-center justify-center active:bg-white active:text-black"
+            onClick={e => {
+              e.currentTarget.blur();
+              fireBullet();
+            }}
+            className="w-14 h-12 rounded-xl bg-[#ff4d00] text-white font-mono font-bold text-xs flex items-center justify-center active:bg-white active:text-black touch-none"
           >
             FIRE
           </button>
           <button
             type="button"
-            onClick={hyperspace}
-            className="w-10 h-12 rounded-xl bg-white/[0.06] text-zinc-200 border border-white/10 font-mono text-[10px] flex items-center justify-center active:bg-[#ff4d00]"
+            onClick={e => {
+              e.currentTarget.blur();
+              hyperspace();
+            }}
+            className="w-10 h-12 rounded-xl bg-white/[0.06] text-zinc-200 border border-white/10 font-mono text-[10px] flex items-center justify-center active:bg-[#ff4d00] touch-none"
             title="Hyperspace"
           >
             HYPER

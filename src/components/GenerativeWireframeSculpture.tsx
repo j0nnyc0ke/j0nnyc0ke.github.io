@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { isSoftwareWebGL } from '../utils/webglUtils';
 import {
   bakeAllSculptureShapes,
   ConcreteSculptureForm,
@@ -64,27 +65,14 @@ export const GenerativeWireframeSculpture: React.FC<GenerativeWireframeSculpture
     const container = containerRef.current;
     if (!container) return;
 
-    const isSoftwareGl = (() => {
-      try {
-        const probe = document.createElement('canvas');
-        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-        if (!gl) return true;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param) || '');
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      } catch {
-        return true;
-      }
-    })();
+    const isSoftwareGl = isSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
       });
     } catch {
       setWebglUnavailable(true);
@@ -95,7 +83,7 @@ export const GenerativeWireframeSculpture: React.FC<GenerativeWireframeSculpture
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
 
     const canvas = renderer.domElement;
     canvas.style.width = '100%';
@@ -230,7 +218,30 @@ export const GenerativeWireframeSculpture: React.FC<GenerativeWireframeSculpture
 
     let frameId = 0;
     let disposed = false;
+    let isInViewport = true;
     const clock = new THREE.Clock();
+
+    const intersectionObserver = new IntersectionObserver(
+      entries => {
+        const entry = entries[0];
+        if (!entry) return;
+        const visible = entry.isIntersecting;
+        const wasVisible = isInViewport;
+        isInViewport = visible;
+        if (visible && !wasVisible && !disposed && !document.hidden) {
+          kickTickRef.current?.();
+        }
+      },
+      { threshold: 0.02 }
+    );
+    intersectionObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      if (!document.hidden && isInViewport && !disposed) {
+        kickTickRef.current?.();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     // Pre-allocate deterministic spatially coherent cluster-shatter physics (zero per-frame GC allocations)
     const CLUSTER_SIZE = 14;
@@ -366,7 +377,10 @@ export const GenerativeWireframeSculpture: React.FC<GenerativeWireframeSculpture
     }
 
     function tick() {
-      if (disposed) return;
+      if (disposed || !isInViewport || document.hidden) {
+        pendingDraw = false;
+        return;
+      }
       pendingDraw = false;
       const nowMs = performance.now();
       const rawDelta = clock.getDelta();
@@ -625,6 +639,8 @@ export const GenerativeWireframeSculpture: React.FC<GenerativeWireframeSculpture
       kickTickRef.current = null;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('pointerleave', onPointerLeave);

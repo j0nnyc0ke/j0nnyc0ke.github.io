@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { AccessibilitySettings } from './types';
 import { soundEngine } from './audio';
+import { blurActiveNonInputElement } from '../utils/webglUtils';
 import {
   FileText,
   Volume2,
@@ -100,6 +101,7 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
   }, []);
 
   const startGame = useCallback(() => {
+    blurActiveNonInputElement();
     soundEngine.playClick();
     playerScoreRef.current = 0;
     botScoreRef.current = 0;
@@ -140,8 +142,8 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
       }
 
       if (
-        ['ArrowUp', 'ArrowDown', 'Space', ' ', 'KeyW', 'KeyS'].includes(e.code) ||
-        ['ArrowUp', 'ArrowDown', ' '].includes(e.key)
+        ['ArrowUp', 'ArrowDown', 'Space', ' ', 'Enter', 'KeyW', 'KeyS'].includes(e.code) ||
+        ['ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)
       ) {
         e.preventDefault();
       }
@@ -180,8 +182,8 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
       }
 
       if (
-        ['ArrowUp', 'ArrowDown', 'Space', ' ', 'KeyW', 'KeyS'].includes(e.code) ||
-        ['ArrowUp', 'ArrowDown', ' '].includes(e.key)
+        ['ArrowUp', 'ArrowDown', 'Space', ' ', 'Enter', 'KeyW', 'KeyS'].includes(e.code) ||
+        ['ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)
       ) {
         e.preventDefault();
       }
@@ -234,7 +236,31 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const loop = () => {
+    let isVisibleInViewport = true;
+    const containerEl = containerRef.current;
+    const observer =
+      containerEl && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            entries => {
+              isVisibleInViewport = entries[0]?.isIntersecting ?? true;
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    if (observer && containerEl) observer.observe(containerEl);
+
+    let lastFrameTime = performance.now();
+
+    const loop = (now: number) => {
+      const elapsedMs = now - lastFrameTime;
+      lastFrameTime = now;
+
+      if (document.hidden || !isVisibleInViewport) {
+        animationFrameId.current = requestAnimationFrame(loop);
+        return;
+      }
+
+      const frameScale = Math.min(Math.max(elapsedMs / 16.667, 0.25), 2.5);
       const currentSettings = settingsRef.current;
       const currentGameState = gameStateRef.current;
 
@@ -254,7 +280,7 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
 
       if (currentGameState === 'playing') {
         // 1. Move Player Paddle
-        const playerSpeed = 7.5;
+        const playerSpeed = 7.5 * frameScale;
         if (isMovingUpRef.current) {
           playerYRef.current = Math.max(0, playerYRef.current - playerSpeed);
         }
@@ -265,7 +291,7 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
         // 2. Automated A.T.S. Bot AI
         const ball = ballRef.current;
         const botCenter = botYRef.current + PADDLE_HEIGHT / 2;
-        const botSpeed = 4.75; // Fair, human-beatable reaction speed
+        const botSpeed = 4.75 * frameScale; // Fair, human-beatable reaction speed
 
         // Bot only tracks when ball is moving toward it or near middle
         if (ball.vx > 0) {
@@ -277,8 +303,8 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
         }
 
         // 3. Move Ball
-        ball.x += ball.vx;
-        ball.y += ball.vy;
+        ball.x += ball.vx * frameScale;
+        ball.y += ball.vy * frameScale;
 
         // Store trail
         trailRef.current.push({ x: ball.x, y: ball.y });
@@ -421,6 +447,7 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
 
     animationFrameId.current = requestAnimationFrame(loop);
     return () => {
+      if (observer) observer.disconnect();
       if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
     };
   }, [resetBall]);
@@ -446,7 +473,10 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
           {(gameState === 'playing' || gameState === 'paused') && (
             <button
               type="button"
-              onClick={() => setGameState(prev => (prev === 'playing' ? 'paused' : 'playing'))}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState(prev => (prev === 'playing' ? 'paused' : 'playing'));
+              }}
               className="px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center gap-1 cursor-pointer"
             >
               <Pause className="w-3 h-3" />
@@ -456,7 +486,8 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
 
           <button
             type="button"
-            onClick={() => {
+            onClick={e => {
+              e.currentTarget.blur();
               const muted = soundEngine.toggleMute();
               onUpdateSettings({ soundEnabled: !muted });
             }}
@@ -474,6 +505,7 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
           ref={canvasRef}
           width={CANVAS_WIDTH}
           height={CANVAS_HEIGHT}
+          onPointerDown={() => blurActiveNonInputElement()}
           onPointerMove={handlePointerMove}
           className="w-full h-full object-contain cursor-ns-resize touch-none"
         />
@@ -532,7 +564,10 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
             <h4 className="font-architectural-display text-xl font-bold text-white">Match Paused</h4>
             <button
               type="button"
-              onClick={() => setGameState('playing')}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState('playing');
+              }}
               className="px-6 py-2.5 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-semibold text-xs transition cursor-pointer"
             >
               Resume Match
@@ -647,25 +682,31 @@ export const PongCanvas: React.FC<PongCanvasProps> = ({
       </div>
 
       {/* Mobile Touch Paddle Controls */}
-      <div className="w-full bg-[#0c0c10] border-t border-white/10 p-3 flex sm:hidden items-center justify-around">
+      <div className="w-full bg-[#0c0c10] border-t border-white/10 p-3 flex sm:hidden items-center justify-around select-none">
         <button
           type="button"
-          onMouseDown={() => (isMovingUpRef.current = true)}
-          onMouseUp={() => (isMovingUpRef.current = false)}
-          onTouchStart={() => (isMovingUpRef.current = true)}
-          onTouchEnd={() => (isMovingUpRef.current = false)}
-          className="w-24 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] font-mono font-bold text-xs gap-1"
+          onPointerDown={() => {
+            blurActiveNonInputElement();
+            isMovingUpRef.current = true;
+          }}
+          onPointerUp={() => { isMovingUpRef.current = false; }}
+          onPointerLeave={() => { isMovingUpRef.current = false; }}
+          onPointerCancel={() => { isMovingUpRef.current = false; }}
+          className="w-24 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] font-mono font-bold text-xs gap-1 touch-none"
         >
           <ArrowUp className="w-4 h-4" />
           <span>UP</span>
         </button>
         <button
           type="button"
-          onMouseDown={() => (isMovingDownRef.current = true)}
-          onMouseUp={() => (isMovingDownRef.current = false)}
-          onTouchStart={() => (isMovingDownRef.current = true)}
-          onTouchEnd={() => (isMovingDownRef.current = false)}
-          className="w-24 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] font-mono font-bold text-xs gap-1"
+          onPointerDown={() => {
+            blurActiveNonInputElement();
+            isMovingDownRef.current = true;
+          }}
+          onPointerUp={() => { isMovingDownRef.current = false; }}
+          onPointerLeave={() => { isMovingDownRef.current = false; }}
+          onPointerCancel={() => { isMovingDownRef.current = false; }}
+          className="w-24 h-12 rounded-xl bg-white/[0.06] text-white flex items-center justify-center active:bg-[#ff4d00] font-mono font-bold text-xs gap-1 touch-none"
         >
           <ArrowDown className="w-4 h-4" />
           <span>DOWN</span>

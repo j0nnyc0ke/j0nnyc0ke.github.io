@@ -5,6 +5,7 @@ import { soundEngine } from './audio';
 import { saveScore } from './leaderboard';
 import { AccessibilitySettings } from './types';
 import { PHI, HARMONIC_TIERS, getHarmonicProgress } from '../utils/goldenRatio';
+import { isSoftwareWebGL, blurActiveNonInputElement } from '../utils/webglUtils';
 import {
   Sparkles,
   Trophy,
@@ -138,6 +139,28 @@ export const DesignInvaders3D: React.FC<Props> = ({
   const unlockedProjectsRef = useRef(unlockedProjects);
   const onUnlockProjectRef = useRef(onUnlockProject);
   const onScoreUpdateRef = useRef(onScoreUpdate);
+  const isStageVisibleRef = useRef(true);
+
+  // Shared reusable Three.js GPU resources (prevents texture/geometry/material leaks)
+  const sharedResourcesRef = useRef<{
+    enemyBoxGeo: THREE.BoxGeometry;
+    enemyWireGeo: THREE.EdgesGeometry;
+    sideMat: THREE.MeshStandardMaterial;
+    backMat: THREE.MeshStandardMaterial;
+    laserGeo: THREE.CylinderGeometry;
+    laserMatNormal: THREE.MeshBasicMaterial;
+    laserMatSurge: THREE.MeshBasicMaterial;
+    shardGeo: THREE.TetrahedronGeometry;
+    shardMats: Map<number, THREE.MeshStandardMaterial>;
+    patternMaterials: Map<
+      string,
+      {
+        texture: THREE.CanvasTexture | null;
+        frontMat: THREE.MeshStandardMaterial;
+        wireMat: THREE.LineBasicMaterial;
+      }
+    >;
+  } | null>(null);
 
   // Sync state & props to refs
   useEffect(() => { gameStateRef.current = gameState; }, [gameState]);
@@ -262,12 +285,13 @@ export const DesignInvaders3D: React.FC<Props> = ({
     return shipGroup;
   };
 
-  // Spawn a wave of 3D Anti-Pattern Targets
+  // Spawn a wave of 3D Anti-Pattern Targets reusing cached GPU resources
   const spawnWaveEnemies = (waveNumber: number) => {
     const scene = sceneRef.current;
-    if (!scene) return;
+    const shared = sharedResourcesRef.current;
+    if (!scene || !shared) return;
 
-    // Clear previous
+    // Clear previous wave meshes safely (geometries & materials are shared/disposed on unmount)
     enemiesRef.current.forEach(e => scene.remove(e.mesh));
     enemiesRef.current = [];
 
@@ -285,40 +309,42 @@ export const DesignInvaders3D: React.FC<Props> = ({
         const item = BAD_DESIGN_PATTERNS[(termIndex + (waveNumber - 1) * 2) % BAD_DESIGN_PATTERNS.length];
         termIndex++;
 
-        const group = new THREE.Group();
-        const boxGeo = new THREE.BoxGeometry(targetWidth, targetHeight, 0.7);
-        const texture = createTextTexture(item.term, `#${item.color.toString(16).padStart(6, '0')}`);
-
-        const materials = [
-          new THREE.MeshStandardMaterial({ color: 0x0b1224, metalness: 0.8, roughness: 0.3 }),
-          new THREE.MeshStandardMaterial({ color: 0x0b1224, metalness: 0.8, roughness: 0.3 }),
-          new THREE.MeshStandardMaterial({ color: 0x0b1224, metalness: 0.8, roughness: 0.3 }),
-          new THREE.MeshStandardMaterial({ color: 0x0b1224, metalness: 0.8, roughness: 0.3 }),
-          // Front face with crisp term texture
-          new THREE.MeshStandardMaterial({
+        let cachedPattern = shared.patternMaterials.get(item.term);
+        if (!cachedPattern) {
+          const colorHex = `#${item.color.toString(16).padStart(6, '0')}`;
+          const texture = createTextTexture(item.term, colorHex);
+          const frontMat = new THREE.MeshStandardMaterial({
             map: texture || undefined,
             color: 0xffffff,
             emissive: item.color,
             emissiveIntensity: 0.4,
             metalness: 0.3,
             roughness: 0.2,
-          }),
-          new THREE.MeshStandardMaterial({ color: 0x080d1a }),
+          });
+          const wireMat = new THREE.LineBasicMaterial({
+            color: item.color,
+          });
+          cachedPattern = { texture, frontMat, wireMat };
+          shared.patternMaterials.set(item.term, cachedPattern);
+        }
+
+        const group = new THREE.Group();
+        const materials = [
+          shared.sideMat,
+          shared.sideMat,
+          shared.sideMat,
+          shared.sideMat,
+          cachedPattern.frontMat,
+          shared.backMat,
         ];
 
-        const monolith = new THREE.Mesh(boxGeo, materials);
+        const monolith = new THREE.Mesh(shared.enemyBoxGeo, materials);
         group.add(monolith);
 
-        // Glowing boundary wire
-        const wireGeo = new THREE.EdgesGeometry(boxGeo);
-        const wireMat = new THREE.LineBasicMaterial({
-          color: item.color,
-          linewidth: 2,
-        });
-        const wire = new THREE.LineSegments(wireGeo, wireMat);
+        const wire = new THREE.LineSegments(shared.enemyWireGeo, cachedPattern.wireMat);
         group.add(wire);
 
-        // Elevation and position: targets are centered vertically around y = 1.2 to 2.8
+        // Elevation and position: targets are centered vertically around y = 1.0 to 5.0
         const posX = (c - (cols - 1) / 2) * spacingX;
         const posY = 1.0 + (rows - 1 - r) * spacingY;
         const posZ = startZ - r * 1.8;
@@ -342,16 +368,35 @@ export const DesignInvaders3D: React.FC<Props> = ({
     }
   };
 
-  // Shatter animation when hit
+  // Shatter animation when hit (reuses shared geometry & color-keyed materials)
   const triggerShatterExplosion = (enemy: Enemy3D) => {
     const scene = sceneRef.current;
-    if (!scene) return;
+    const shared = sharedResourcesRef.current;
+    if (!scene || !shared) return;
 
     soundEngine.playHit(true);
     const pos = enemy.mesh.position;
-    const shardCount = settingsRef.current.reducedMotion ? 6 : 16;
+    const shardCount = settingsRef.current.reducedMotion ? 5 : 12;
+
+    let shardMat = shared.shardMats.get(enemy.color);
+    if (!shardMat) {
+      shardMat = new THREE.MeshStandardMaterial({
+        color: enemy.color,
+        emissive: enemy.color,
+        emissiveIntensity: 0.9,
+        metalness: 0.85,
+        roughness: 0.15,
+      });
+      shared.shardMats.set(enemy.color, shardMat);
+    }
 
     for (let i = 0; i < shardCount; i++) {
+      // Cap total active shards to protect GPU/VRAM
+      if (shardsRef.current.length >= 96) {
+        const oldest = shardsRef.current.shift();
+        if (oldest) scene.remove(oldest.mesh);
+      }
+
       const goldenAngle = Math.PI * (3 - Math.sqrt(5));
       const theta = i * goldenAngle;
       const phi = (Math.random() - 0.5) * Math.PI;
@@ -361,16 +406,8 @@ export const DesignInvaders3D: React.FC<Props> = ({
       const vy = speed * Math.sin(phi) + 0.12;
       const vz = speed * Math.sin(theta) * Math.cos(phi);
 
-      const shardGeo = new THREE.TetrahedronGeometry(0.28 + Math.random() * 0.25);
-      const shardMat = new THREE.MeshStandardMaterial({
-        color: enemy.color,
-        emissive: enemy.color,
-        emissiveIntensity: 0.9,
-        metalness: 0.85,
-        roughness: 0.15,
-      });
-
-      const shardMesh = new THREE.Mesh(shardGeo, shardMat);
+      const shardMesh = new THREE.Mesh(shared.shardGeo, shardMat);
+      shardMesh.scale.setScalar(0.8 + Math.random() * 0.65);
       shardMesh.position.copy(pos);
       scene.add(shardMesh);
 
@@ -383,7 +420,7 @@ export const DesignInvaders3D: React.FC<Props> = ({
         ry: (Math.random() - 0.5) * 0.3,
         rz: (Math.random() - 0.5) * 0.3,
         life: 0,
-        maxLife: 35 + Math.random() * 15,
+        maxLife: 32 + Math.random() * 14,
       });
     }
 
@@ -391,11 +428,12 @@ export const DesignInvaders3D: React.FC<Props> = ({
     enemiesRef.current = enemiesRef.current.filter(e => e !== enemy);
   };
 
-  // Fire Torpedo with accurate trajectory into target corridor
+  // Fire Torpedo with accurate trajectory into target corridor (reuses shared geometry/materials)
   const fireTorpedo = () => {
     const scene = sceneRef.current;
     const ship = playerShipRef.current;
-    if (!scene || !ship) return;
+    const shared = sharedResourcesRef.current;
+    if (!scene || !ship || !shared) return;
 
     const now = performance.now();
     const cooldown = isSurgeActiveRef.current ? 100 : 200;
@@ -404,13 +442,8 @@ export const DesignInvaders3D: React.FC<Props> = ({
 
     soundEngine.playShoot();
     const isSurge = isSurgeActiveRef.current;
-
-    const laserMat = new THREE.MeshBasicMaterial({
-      color: isSurge ? 0xdfb15b : 0x38bdf8,
-    });
-
-    const laserGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8);
-    laserGeo.rotateX(Math.PI / 2);
+    const laserMat = isSurge ? shared.laserMatSurge : shared.laserMatNormal;
+    const laserGeo = shared.laserGeo;
 
     const shipX = ship.position.x;
     const shipY = ship.position.y + 0.2;
@@ -421,7 +454,6 @@ export const DesignInvaders3D: React.FC<Props> = ({
     const laserSpeedY = 0.055;
 
     if (isSurge) {
-      // Triple spread
       [-0.35, 0, 0.35].forEach((angleOffset, idx) => {
         const mesh = new THREE.Mesh(laserGeo, laserMat);
         mesh.position.set(shipX + (idx - 1) * 0.45, shipY, shipZ);
@@ -437,7 +469,6 @@ export const DesignInvaders3D: React.FC<Props> = ({
         });
       });
     } else {
-      // Dual wing pulses
       [-0.65, 0.65].forEach(offsetX => {
         const mesh = new THREE.Mesh(laserGeo, laserMat);
         mesh.position.set(shipX + offsetX, shipY, shipZ);
@@ -458,6 +489,8 @@ export const DesignInvaders3D: React.FC<Props> = ({
   const triggerSurge = () => {
     if (surgeMeterRef.current < 100 || isSurgeActiveRef.current) return;
     soundEngine.playPrecisionSurge();
+    isSurgeActiveRef.current = true;
+    surgeMeterRef.current = 0;
     setIsSurgeActive(true);
     setSurgeMeter(0);
     surgeEndTimeRef.current = performance.now() + 6000;
@@ -467,6 +500,7 @@ export const DesignInvaders3D: React.FC<Props> = ({
   const checkMilestoneUnlocks = (newScore: number) => {
     for (const project of PORTFOLIO_PROJECTS) {
       if (!unlockedProjectsRef.current.includes(project.id) && newScore >= project.unlockScore) {
+        unlockedProjectsRef.current = [...unlockedProjectsRef.current, project.id];
         onUnlockProjectRef.current(project.id);
         soundEngine.playHarmonicFanfare();
         setEarnedProjectBanner(project);
@@ -492,35 +526,69 @@ export const DesignInvaders3D: React.FC<Props> = ({
     camera.lookAt(0, 1.8, -16);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
-    const gl = renderer.getContext();
-    const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
-    const glRendererStr = debugInfo ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)) : '';
-    const isSoftwareGl = /SwiftShader|llvmpipe|Microsoft Basic Render/i.test(glRendererStr);
+    const isSoftwareGl = isSoftwareWebGL();
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: true,
+        powerPreference: 'default',
+      });
+    } catch {
+      return;
+    }
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
     container.replaceChildren(renderer.domElement);
     rendererRef.current = renderer;
 
+    // Initialize shared reusable GPU resources for waves, projectiles, and shatter shards
+    const enemyBoxGeo = new THREE.BoxGeometry(3.0, 1.4, 0.7);
+    const enemyWireGeo = new THREE.EdgesGeometry(enemyBoxGeo);
+    const laserGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.6, 8);
+    laserGeo.rotateX(Math.PI / 2);
+    const shardGeo = new THREE.TetrahedronGeometry(0.32);
+
+    sharedResourcesRef.current = {
+      enemyBoxGeo,
+      enemyWireGeo,
+      sideMat: new THREE.MeshStandardMaterial({ color: 0x0b1224, metalness: 0.8, roughness: 0.3 }),
+      backMat: new THREE.MeshStandardMaterial({ color: 0x080d1a }),
+      laserGeo,
+      laserMatNormal: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+      laserMatSurge: new THREE.MeshBasicMaterial({ color: 0xdfb15b }),
+      shardGeo,
+      shardMats: new Map(),
+      patternMaterials: new Map(),
+    };
+
+    let disposed = false;
+    let contextLost = false;
+    let isVisible = true;
+    let lastTimestamp = performance.now();
+
+    const startLoopIfIdle = () => {
+      if (disposed || contextLost || document.hidden || !isVisible) return;
+      if (animFrameIdRef.current === null) {
+        lastTimestamp = performance.now();
+        animFrameIdRef.current = requestAnimationFrame(gameLoop);
+      }
+    };
+
     const handleContextLost = (e: Event) => {
       e.preventDefault();
-      if (animFrameIdRef.current) {
+      contextLost = true;
+      if (animFrameIdRef.current !== null) {
         cancelAnimationFrame(animFrameIdRef.current);
         animFrameIdRef.current = null;
       }
     };
     const handleContextRestored = () => {
-      if (!animFrameIdRef.current) {
-        lastTimestamp = performance.now();
-        animFrameIdRef.current = requestAnimationFrame(gameLoop);
-      }
+      contextLost = false;
+      startLoopIfIdle();
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
@@ -594,9 +662,35 @@ export const DesignInvaders3D: React.FC<Props> = ({
     resizeObserver.observe(container);
 
     // Main Game Loop
-    let lastTimestamp = performance.now();
+    const intersectionObserver = new IntersectionObserver(
+      entries => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        isStageVisibleRef.current = entry.isIntersecting;
+        if (isVisible) {
+          startLoopIfIdle();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        startLoopIfIdle();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     const gameLoop = (timestamp: number) => {
-      const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+      if (disposed || contextLost || document.hidden || !isVisible) {
+        animFrameIdRef.current = null;
+        return;
+      }
+
+      const delta = Math.min(Math.max((timestamp - lastTimestamp) / 1000, 0), 0.05);
+      const frameScale = delta * 60;
       lastTimestamp = timestamp;
 
       // Check Surge Expiration
@@ -609,7 +703,7 @@ export const DesignInvaders3D: React.FC<Props> = ({
 
       // Rotate Background Spiral
       if (goldenSpiralMeshRef.current && !currentSettings.reducedMotion) {
-        goldenSpiralMeshRef.current.rotation.z += 0.0025;
+        goldenSpiralMeshRef.current.rotation.z += 0.0025 * frameScale;
       }
 
       // Scroll Grid Floor
@@ -642,14 +736,14 @@ export const DesignInvaders3D: React.FC<Props> = ({
         playerPosRef.current.x = THREE.MathUtils.lerp(
           playerPosRef.current.x,
           playerPosRef.current.targetX,
-          14 * delta
+          Math.min(1, 14 * delta)
         );
 
         const targetTilt = (playerPosRef.current.targetX - playerPosRef.current.x) * 0.28;
         playerPosRef.current.tilt = THREE.MathUtils.lerp(
           playerPosRef.current.tilt,
           targetTilt,
-          12 * delta
+          Math.min(1, 12 * delta)
         );
 
         ship.position.x = playerPosRef.current.x;
@@ -670,9 +764,9 @@ export const DesignInvaders3D: React.FC<Props> = ({
         for (let i = projectilesRef.current.length - 1; i >= 0; i--) {
           const p = projectilesRef.current[i];
           const oldZ = p.mesh.position.z;
-          p.mesh.position.z += p.velocityZ;
-          p.mesh.position.y += p.velocityY;
-          p.mesh.position.x += p.velocityX;
+          p.mesh.position.z += p.velocityZ * frameScale;
+          p.mesh.position.y += p.velocityY * frameScale;
+          p.mesh.position.x += p.velocityX * frameScale;
           const newZ = p.mesh.position.z;
 
           let hit = false;
@@ -682,47 +776,43 @@ export const DesignInvaders3D: React.FC<Props> = ({
             const enemyX = enemy.mesh.position.x;
             const enemyY = enemy.mesh.position.y;
 
-            // 1. Z-Interval check: Did projectile pass through enemy depth during this frame?
             const minZ = Math.min(oldZ, newZ) - 0.6;
             const maxZ = Math.max(oldZ, newZ) + 0.6;
 
             if (enemyZ >= minZ && enemyZ <= maxZ) {
-              // 2. Horizontal alignment check (X axis): Target width is ~3.0
               const dx = Math.abs(p.mesh.position.x - enemyX);
               const halfW = enemy.width / 2 + 0.35;
 
-              // 3. Vertical alignment check (Y axis): Target height is ~1.4
               const dy = Math.abs(p.mesh.position.y - enemyY);
               const halfH = enemy.height / 2 + 0.75;
 
               if (dx <= halfW && dy <= halfH) {
-                // CONFIRMED HIT!
                 hit = true;
                 enemy.hp -= p.isSurge ? 2 : 1;
                 if (enemy.hp <= 0) {
                   triggerShatterExplosion(enemy);
                   const earned = enemy.points * (1 + Math.floor(streakRef.current / 3));
-                  setScore(prev => {
-                    const next = prev + earned;
-                    scoreRef.current = next;
-                    checkMilestoneUnlocks(next);
-                    onScoreUpdateRef.current?.(next);
-                    return next;
-                  });
-                  setStreak(prev => {
-                    const next = prev + 1;
-                    setSurgeMeter(m => Math.min(100, m + 10));
-                    return next;
-                  });
+                  const nextScore = scoreRef.current + earned;
+                  scoreRef.current = nextScore;
+                  setScore(nextScore);
+                  checkMilestoneUnlocks(nextScore);
+                  onScoreUpdateRef.current?.(nextScore);
+
+                  const nextStreak = streakRef.current + 1;
+                  streakRef.current = nextStreak;
+                  setStreak(nextStreak);
+
+                  const nextSurge = Math.min(100, surgeMeterRef.current + 10);
+                  surgeMeterRef.current = nextSurge;
+                  setSurgeMeter(nextSurge);
                 } else {
                   soundEngine.playHit(false);
                 }
-                break; // Target hit, stop checking other targets for this projectile
+                break;
               }
             }
           }
 
-          // If shot hit a target or travelled into deep space (MISSED), clean it up
           if (hit || p.mesh.position.z < -45) {
             scene.remove(p.mesh);
             projectilesRef.current.splice(i, 1);
@@ -732,14 +822,14 @@ export const DesignInvaders3D: React.FC<Props> = ({
         // Update Shatter Shards
         for (let i = shardsRef.current.length - 1; i >= 0; i--) {
           const shard = shardsRef.current[i];
-          shard.mesh.position.x += shard.vx;
-          shard.mesh.position.y += shard.vy;
-          shard.mesh.position.z += shard.vz;
-          shard.vy -= 0.01;
-          shard.mesh.rotation.x += shard.rx;
-          shard.mesh.rotation.y += shard.ry;
-          shard.mesh.rotation.z += shard.rz;
-          shard.life += 1;
+          shard.mesh.position.x += shard.vx * frameScale;
+          shard.mesh.position.y += shard.vy * frameScale;
+          shard.mesh.position.z += shard.vz * frameScale;
+          shard.vy -= 0.01 * frameScale;
+          shard.mesh.rotation.x += shard.rx * frameScale;
+          shard.mesh.rotation.y += shard.ry * frameScale;
+          shard.mesh.rotation.z += shard.rz * frameScale;
+          shard.life += frameScale;
           const progress = shard.life / shard.maxLife;
           shard.mesh.scale.setScalar(Math.max(0.01, 1 - progress));
           if (shard.life >= shard.maxLife) {
@@ -756,7 +846,7 @@ export const DesignInvaders3D: React.FC<Props> = ({
         enemiesRef.current.forEach(e => {
           e.mesh.position.x = e.initialX + Math.sin(waveTime) * 2.4;
           e.mesh.position.y = e.initialY + Math.cos(waveTime * 1.5) * 0.35;
-          e.mesh.position.z += 0.012 * waveSpeed;
+          e.mesh.position.z += 0.012 * waveSpeed * frameScale;
 
           if (e.mesh.position.z > ship.position.z - 1.2) {
             breached = true;
@@ -765,27 +855,30 @@ export const DesignInvaders3D: React.FC<Props> = ({
 
         if (breached) {
           soundEngine.playGameOver();
-          setLives(l => {
-            const next = l - 1;
-            if (next <= 0) {
-              setGameState('gameover');
-            }
-            return Math.max(0, next);
-          });
-          enemiesRef.current.forEach(e => {
-            e.mesh.position.z = e.initialZ;
-          });
+          const nextLives = Math.max(0, livesRef.current - 1);
+          livesRef.current = nextLives;
+          setLives(nextLives);
+          if (nextLives <= 0) {
+            gameStateRef.current = 'gameover';
+            setGameState('gameover');
+          } else {
+            enemiesRef.current.forEach(e => {
+              e.mesh.position.z = e.initialZ;
+            });
+          }
         }
 
         // Wave Cleared
-        if (enemiesRef.current.length === 0) {
+        if (gameStateRef.current === 'playing' && enemiesRef.current.length === 0) {
           soundEngine.playWaveStart();
-          setWave(w => {
-            const next = w + 1;
-            spawnWaveEnemies(next);
-            return next;
-          });
-          setLives(l => Math.min(5, l + 1));
+          const nextWave = waveRef.current + 1;
+          waveRef.current = nextWave;
+          setWave(nextWave);
+          spawnWaveEnemies(nextWave);
+
+          const nextLives = Math.min(5, livesRef.current + 1);
+          livesRef.current = nextLives;
+          setLives(nextLives);
         }
       }
 
@@ -796,10 +889,35 @@ export const DesignInvaders3D: React.FC<Props> = ({
     animFrameIdRef.current = requestAnimationFrame(gameLoop);
 
     return () => {
-      if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+      disposed = true;
+      if (animFrameIdRef.current !== null) cancelAnimationFrame(animFrameIdRef.current);
+      animFrameIdRef.current = null;
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
+
+      // Dispose all shared and scene GPU resources
+      if (sharedResourcesRef.current) {
+        const res = sharedResourcesRef.current;
+        res.enemyBoxGeo.dispose();
+        res.enemyWireGeo.dispose();
+        res.sideMat.dispose();
+        res.backMat.dispose();
+        res.laserGeo.dispose();
+        res.laserMatNormal.dispose();
+        res.laserMatSurge.dispose();
+        res.shardGeo.dispose();
+        res.shardMats.forEach(m => m.dispose());
+        res.patternMaterials.forEach(pm => {
+          pm.texture?.dispose();
+          pm.frontMat.dispose();
+          pm.wireMat.dispose();
+        });
+        sharedResourcesRef.current = null;
+      }
+
       scene.traverse(obj => {
         if ((obj as THREE.Mesh).isMesh || (obj as THREE.Points).isPoints || (obj as THREE.LineSegments).isLineSegments) {
           const renderable = obj as THREE.Mesh;
@@ -830,7 +948,7 @@ export const DesignInvaders3D: React.FC<Props> = ({
     }
   }, [gameState]);
 
-  // Keyboard controls
+  // Keyboard controls (guard against button-focus Space/Enter activation)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -840,13 +958,19 @@ export const DesignInvaders3D: React.FC<Props> = ({
       ) {
         return;
       }
+
+      const isPlaying = gameStateRef.current === 'playing';
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         keysRef.current.left = true;
+        if (isPlaying) e.preventDefault();
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
         keysRef.current.right = true;
+        if (isPlaying) e.preventDefault();
       } else if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
         keysRef.current.fire = true;
-        if (gameStateRef.current === 'playing') e.preventDefault();
+        if (isPlaying) e.preventDefault();
+      } else if (e.code === 'Enter' && isPlaying) {
+        e.preventDefault();
       } else if (e.code === 'KeyF' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
         triggerSurge();
       } else if (e.code === 'KeyP') {
@@ -862,17 +986,24 @@ export const DesignInvaders3D: React.FC<Props> = ({
       ) {
         return;
       }
+
+      const isPlaying = gameStateRef.current === 'playing';
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         keysRef.current.left = false;
+        if (isPlaying) e.preventDefault();
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
         keysRef.current.right = false;
+        if (isPlaying) e.preventDefault();
       } else if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
         keysRef.current.fire = false;
+        if (isPlaying) e.preventDefault();
+      } else if (e.code === 'Enter' && isPlaying) {
+        e.preventDefault();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
+    window.addEventListener('keyup', handleKeyUp, { passive: false });
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
@@ -883,11 +1014,12 @@ export const DesignInvaders3D: React.FC<Props> = ({
   const handlePointerMove = (e: React.PointerEvent) => {
     if (gameState !== 'playing' || !mountRef.current) return;
     const rect = mountRef.current.getBoundingClientRect();
-    const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const normX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
     playerPosRef.current.targetX = normX * 9.5;
   };
 
   const startGame = () => {
+    blurActiveNonInputElement();
     soundEngine.playWaveStart();
     const scene = sceneRef.current;
     if (scene) {
@@ -918,6 +1050,7 @@ export const DesignInvaders3D: React.FC<Props> = ({
     setScoreSubmitted(false);
     setPlayerInitials('');
     setEarnedProjectBanner(null);
+    gameStateRef.current = 'playing';
     setGameState('playing');
     spawnWaveEnemies(1);
     if (onGamePlayed) onGamePlayed();
@@ -930,13 +1063,14 @@ export const DesignInvaders3D: React.FC<Props> = ({
       {/* 3D Viewport Stage */}
       <div
         id="design-invaders-3d-stage"
-        className="relative w-full max-w-[860px] h-[520px] sm:h-[580px] rounded-3xl overflow-hidden bg-[#050507] border border-white/10 shadow-2xl select-none"
+        className="relative w-full max-w-[860px] h-[520px] sm:h-[580px] rounded-3xl overflow-hidden bg-[#050507] border border-white/10 shadow-2xl select-none touch-none"
         onPointerMove={handlePointerMove}
         onPointerDown={() => {
+          blurActiveNonInputElement();
           if (gameState === 'playing') fireTorpedo();
         }}
       >
-        <div ref={mountRef} className="w-full h-full cursor-crosshair" />
+        <div ref={mountRef} className="w-full h-full cursor-crosshair touch-none" />
 
         {/* Top HUD */}
         <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-3 pointer-events-none z-20">
@@ -987,7 +1121,10 @@ export const DesignInvaders3D: React.FC<Props> = ({
                 id="pause-toggle-3d-btn"
                 type="button"
                 onPointerDown={e => e.stopPropagation()}
-                onClick={() => setGameState(prev => (prev === 'playing' ? 'paused' : 'playing'))}
+                onClick={e => {
+                  e.currentTarget.blur();
+                  setGameState(prev => (prev === 'playing' ? 'paused' : 'playing'));
+                }}
                 className="px-3 py-2 rounded-2xl bg-[#0c0c10]/90 hover:bg-white/10 border border-white/10 text-zinc-200 font-mono text-[11px] font-semibold transition cursor-pointer"
                 title={gameState === 'playing' ? 'Pause Flight (P)' : 'Resume Flight (P)'}
               >
@@ -998,7 +1135,8 @@ export const DesignInvaders3D: React.FC<Props> = ({
               id="sound-toggle-3d-btn"
               type="button"
               onPointerDown={e => e.stopPropagation()}
-              onClick={() => {
+              onClick={e => {
+                e.currentTarget.blur();
                 const muted = soundEngine.toggleMute();
                 onUpdateSettings({ soundEnabled: !muted });
               }}
@@ -1037,7 +1175,11 @@ export const DesignInvaders3D: React.FC<Props> = ({
             <button
               id="activate-surge-btn"
               type="button"
-              onClick={triggerSurge}
+              onPointerDown={e => e.stopPropagation()}
+              onClick={e => {
+                e.currentTarget.blur();
+                triggerSurge();
+              }}
               disabled={surgeMeter < 100 || isSurgeActive}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase transition ${
                 surgeMeter >= 100 && !isSurgeActive
@@ -1089,7 +1231,10 @@ export const DesignInvaders3D: React.FC<Props> = ({
             <h2 className="font-architectural-display text-2xl font-bold text-white mb-4">Flight Paused</h2>
             <button
               type="button"
-              onClick={() => setGameState('playing')}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState('playing');
+              }}
               className="px-6 py-2.5 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-semibold text-xs transition cursor-pointer"
             >
               Resume Flight

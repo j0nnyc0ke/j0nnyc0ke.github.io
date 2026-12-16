@@ -3,6 +3,7 @@ import { BAD_PRACTICE_TERMS, InvaderEnemy, Projectile, ShatterParticle, Floating
 import { PORTFOLIO_PROJECTS, PortfolioProject } from '../data/portfolioData';
 import { soundEngine } from './audio';
 import { saveScore } from './leaderboard';
+import { blurActiveNonInputElement } from '../utils/webglUtils';
 import { Sparkles, Trophy, Volume2, VolumeX, Eye, FastForward, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Crosshair } from 'lucide-react';
 
 interface Props {
@@ -216,6 +217,7 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
   }, [checkMilestones]);
 
   const handleStartGame = useCallback(() => {
+    blurActiveNonInputElement();
     currentScoreRef.current = 0;
     currentWaveRef.current = 1;
     currentLivesRef.current = 3;
@@ -266,8 +268,8 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
       }
 
       if (
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code) ||
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'Enter', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code) ||
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)
       ) {
         e.preventDefault();
       }
@@ -278,7 +280,7 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
       if (e.code === 'ArrowRight' || e.code === 'KeyD') {
         playerRef.current.isMovingRight = true;
       }
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.code === 'Enter') {
         if (gameStateRef.current === 'playing') {
           fireProjectile();
         } else if (gameStateRef.current === 'menu' || gameStateRef.current === 'gameover') {
@@ -301,8 +303,8 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
       }
 
       if (
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code) ||
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' ', 'Enter', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code) ||
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)
       ) {
         e.preventDefault();
       }
@@ -343,9 +345,32 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let lastAutoFire = 0;
+    let isVisibleInViewport = true;
+    const containerEl = containerRef.current;
+    const observer =
+      containerEl && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            entries => {
+              isVisibleInViewport = entries[0]?.isIntersecting ?? true;
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    if (observer && containerEl) observer.observe(containerEl);
 
-    const render = () => {
+    let lastAutoFire = 0;
+    let lastFrameTime = performance.now();
+
+    const render = (now: number) => {
+      const elapsedMs = now - lastFrameTime;
+      lastFrameTime = now;
+
+      if (document.hidden || !isVisibleInViewport) {
+        animationFrameId.current = requestAnimationFrame(render);
+        return;
+      }
+
+      const frameScale = Math.min(Math.max(elapsedMs / 16.667, 0.25), 2.5);
       const currentGameState = gameStateRef.current;
       const currentSettings = settingsRef.current;
 
@@ -356,20 +381,20 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
         }
 
         if (playerRef.current.isMovingLeft) {
-          playerRef.current.x = Math.max(30, playerRef.current.x - playerRef.current.speed);
+          playerRef.current.x = Math.max(30, playerRef.current.x - playerRef.current.speed * frameScale);
         }
         if (playerRef.current.isMovingRight) {
-          playerRef.current.x = Math.min(CANVAS_WIDTH - 30, playerRef.current.x + playerRef.current.speed);
+          playerRef.current.x = Math.min(CANVAS_WIDTH - 30, playerRef.current.x + playerRef.current.speed * frameScale);
         }
 
-        projectilesRef.current.forEach(p => { p.y += p.vy; });
+        projectilesRef.current.forEach(p => { p.y += p.vy * frameScale; });
         projectilesRef.current = projectilesRef.current.filter(p => p.y > -20);
 
         let hitEdge = false;
         const enemies = enemiesRef.current;
         for (let i = 0; i < enemies.length; i++) {
           const enemy = enemies[i];
-          enemy.x += enemy.vx;
+          enemy.x += enemy.vx * frameScale;
           if (enemy.x - enemy.width / 2 < 20 || enemy.x + enemy.width / 2 > CANVAS_WIDTH - 20) {
             hitEdge = true;
           }
@@ -452,17 +477,17 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
         }
 
         particlesRef.current.forEach(pt => {
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          pt.vy += 0.08;
-          pt.alpha -= 0.02;
-          pt.rotation += pt.vRot;
+          pt.x += pt.vx * frameScale;
+          pt.y += pt.vy * frameScale;
+          pt.vy += 0.08 * frameScale;
+          pt.alpha -= 0.02 * frameScale;
+          pt.rotation += pt.vRot * frameScale;
         });
         particlesRef.current = particlesRef.current.filter(pt => pt.alpha > 0);
 
         notificationsRef.current.forEach(n => {
-          n.y -= 0.8;
-          n.alpha -= 0.015;
+          n.y -= 0.8 * frameScale;
+          n.alpha -= 0.015 * frameScale;
         });
         notificationsRef.current = notificationsRef.current.filter(n => n.alpha > 0);
       }
@@ -648,11 +673,13 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
 
     animationFrameId.current = requestAnimationFrame(render);
     return () => {
+      if (observer) observer.disconnect();
       if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
     };
   }, [spawnWave, fireProjectile, shatterEnemy, onReturnTo3D, onPlayerDied]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    blurActiveNonInputElement();
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -707,7 +734,8 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
           <button
             id="sound-toggle-2d-btn"
             type="button"
-            onClick={() => {
+            onClick={e => {
+              e.currentTarget.blur();
               const muted = soundEngine.toggleMute();
               onUpdateSettings({ soundEnabled: !muted });
             }}
@@ -719,7 +747,10 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
           <button
             id="autofire-toggle-2d-btn"
             type="button"
-            onClick={() => onUpdateSettings({ autoFire: !settings.autoFire })}
+            onClick={e => {
+              e.currentTarget.blur();
+              onUpdateSettings({ autoFire: !settings.autoFire });
+            }}
             className={`px-3 py-1 rounded-full text-[11px] font-medium transition flex items-center gap-1 cursor-pointer ${
               settings.autoFire
                 ? 'bg-[#ff4d00]/20 text-[#ff4d00] border border-[#ff4d00]/50'
@@ -732,7 +763,10 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
           <button
             id="contrast-toggle-2d-btn"
             type="button"
-            onClick={() => onUpdateSettings({ highContrast: !settings.highContrast })}
+            onClick={e => {
+              e.currentTarget.blur();
+              onUpdateSettings({ highContrast: !settings.highContrast });
+            }}
             className={`px-3 py-1 rounded-full text-[11px] font-medium transition flex items-center gap-1 cursor-pointer ${
               settings.highContrast
                 ? 'bg-white text-[#0a0a0b] font-semibold'
@@ -746,7 +780,10 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
             <button
               id="pause-2d-btn"
               type="button"
-              onClick={() => setGameState('paused')}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState('paused');
+              }}
               className="p-1.5 rounded-full hover:bg-white/10 text-zinc-300 cursor-pointer"
               title="Pause Game (P)"
             >
@@ -757,7 +794,10 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
             <button
               id="resume-2d-btn"
               type="button"
-              onClick={() => setGameState('playing')}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState('playing');
+              }}
               className="p-1.5 rounded-full bg-[#ff4d00] text-white hover:bg-[#ff621f] cursor-pointer"
               title="Resume Game (P)"
             >
@@ -829,7 +869,10 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
             <button
               id="resume-2d-overlay-btn"
               type="button"
-              onClick={() => setGameState('playing')}
+              onClick={e => {
+                e.currentTarget.blur();
+                setGameState('playing');
+              }}
               className="px-6 py-2.5 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white font-semibold text-xs transition cursor-pointer"
             >
               Resume Mission
@@ -905,9 +948,13 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
         <div className="flex items-center gap-2 flex-1">
           <button
             type="button"
-            onPointerDown={() => { playerRef.current.isMovingLeft = true; }}
+            onPointerDown={() => {
+              blurActiveNonInputElement();
+              playerRef.current.isMovingLeft = true;
+            }}
             onPointerUp={() => { playerRef.current.isMovingLeft = false; }}
             onPointerLeave={() => { playerRef.current.isMovingLeft = false; }}
+            onPointerCancel={() => { playerRef.current.isMovingLeft = false; }}
             className="flex-1 py-3 bg-white/[0.06] active:bg-[#ff4d00] rounded-xl flex items-center justify-center text-white text-xs font-semibold transition touch-none"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -915,9 +962,13 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
           </button>
           <button
             type="button"
-            onPointerDown={() => { playerRef.current.isMovingRight = true; }}
+            onPointerDown={() => {
+              blurActiveNonInputElement();
+              playerRef.current.isMovingRight = true;
+            }}
             onPointerUp={() => { playerRef.current.isMovingRight = false; }}
             onPointerLeave={() => { playerRef.current.isMovingRight = false; }}
+            onPointerCancel={() => { playerRef.current.isMovingRight = false; }}
             className="flex-1 py-3 bg-white/[0.06] active:bg-[#ff4d00] rounded-xl flex items-center justify-center text-white text-xs font-semibold transition touch-none"
           >
             <span>RIGHT</span>
@@ -926,7 +977,10 @@ export const DesignInvadersCanvas: React.FC<Props> = ({
         </div>
         <button
           type="button"
-          onClick={fireProjectile}
+          onClick={e => {
+            e.currentTarget.blur();
+            fireProjectile();
+          }}
           className="flex-1 py-3 bg-[#ff4d00] text-white rounded-xl flex items-center justify-center text-xs font-bold transition touch-none gap-1.5 active:bg-white active:text-black"
         >
           <Sparkles className="w-4 h-4 fill-current" />

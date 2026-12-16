@@ -1,18 +1,40 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { isSoftwareWebGL } from '../utils/webglUtils';
 
 interface ThreeBackgroundProps {
   reducedMotion?: boolean;
   intensity?: 'ambient' | 'immersive';
   interactive?: boolean;
+  paused?: boolean;
 }
 
 export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
   reducedMotion = false,
   intensity = 'ambient',
   interactive = true,
+  paused = false,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotionRef = useRef(reducedMotion);
+  const interactiveRef = useRef(interactive);
+  const pausedRef = useRef(paused);
+  const kickAnimateRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    interactiveRef.current = interactive;
+  }, [interactive]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) {
+      kickAnimateRef.current?.();
+    }
+  }, [paused]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -21,40 +43,27 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       54,
-      container.clientWidth / container.clientHeight,
+      Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.1,
       1000
     );
     camera.position.z = 18;
 
-    const isSoftwareGl = (() => {
-      try {
-        const probe = document.createElement('canvas');
-        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-        if (!gl) return true;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param) || '');
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      } catch {
-        return true;
-      }
-    })();
+    const isSoftwareGl = isSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
         antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
       });
     } catch {
       return;
     }
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight));
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    container.replaceChildren(renderer.domElement);
 
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
@@ -62,22 +71,22 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
     // Architectural Dark Palette: Vermilion #ff4d00, Warm Amber #ff8c42, Matte Charcoal, Off-white Wireframe
     const materials = [
       new THREE.MeshStandardMaterial({
-        color: 0xff4d00, // Vermilion
+        color: 0xff4d00,
         roughness: 0.35,
         metalness: 0.65,
       }),
       new THREE.MeshStandardMaterial({
-        color: 0x1c1c22, // Obsidian Charcoal
+        color: 0x1c1c22,
         roughness: 0.4,
         metalness: 0.75,
       }),
       new THREE.MeshStandardMaterial({
-        color: 0xff8c42, // Warm Amber
+        color: 0xff8c42,
         roughness: 0.25,
         metalness: 0.8,
       }),
       new THREE.MeshBasicMaterial({
-        color: 0xf8f8f6, // Crisp Ivory Wireframe
+        color: 0xf8f8f6,
         wireframe: true,
         transparent: true,
         opacity: 0.14,
@@ -102,7 +111,6 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
 
     const floatingItems: FloatingItem[] = [];
 
-    // Polyhedral proportional geometries
     const geometries = [
       new THREE.IcosahedronGeometry(1.4, 0),
       new THREE.TorusGeometry(1.3, 0.25, 16, 40),
@@ -111,19 +119,15 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
       new THREE.RingGeometry(1.1, 1.4, 32),
     ];
 
-    const itemCount = intensity === 'immersive' ? 18 : 10;
+    const itemCount = intensity === 'immersive' ? 14 : 10;
     for (let i = 0; i < itemCount; i++) {
       const geom = geometries[i % geometries.length];
       const mat = materials[i % materials.length];
       const mesh = new THREE.Mesh(geom, mat);
 
-      const spreadX = intensity === 'immersive' ? 24 : 20;
-      const spreadY = intensity === 'immersive' ? 16 : 12;
-      const spreadZ = 12;
-
-      mesh.position.x = (Math.random() - 0.5) * spreadX;
-      mesh.position.y = (Math.random() - 0.5) * spreadY;
-      mesh.position.z = (Math.random() - 0.5) * spreadZ - 2;
+      mesh.position.x = (Math.random() - 0.5) * 22;
+      mesh.position.y = (Math.random() - 0.5) * 14;
+      mesh.position.z = (Math.random() - 0.5) * 12 - 2;
 
       mesh.rotation.x = Math.random() * Math.PI;
       mesh.rotation.y = Math.random() * Math.PI;
@@ -144,8 +148,7 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
       });
     }
 
-    // Gentle particle field
-    const particleCount = intensity === 'immersive' ? 240 : 120;
+    const particleCount = 140;
     const particleGeo = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
@@ -178,7 +181,6 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
     const particles = new THREE.Points(particleGeo, particleMat);
     worldGroup.add(particles);
 
-    // Subtle lights
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
@@ -196,7 +198,7 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
     let currentTiltY = 0;
 
     const handlePointerMove = (e: MouseEvent | TouchEvent) => {
-      if (!interactive || reducedMotion) return;
+      if (!interactiveRef.current || reducedMotionRef.current) return;
       let clientX = 0;
       let clientY = 0;
       if ('touches' in e && e.touches.length > 0) {
@@ -206,8 +208,8 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
         clientX = e.clientX;
         clientY = e.clientY;
       }
-      const normX = (clientX / window.innerWidth) * 2 - 1;
-      const normY = -(clientY / window.innerHeight) * 2 + 1;
+      const normX = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const normY = -(clientY / Math.max(1, window.innerHeight)) * 2 + 1;
       targetTiltX = normX * 0.2;
       targetTiltY = normY * 0.15;
     };
@@ -217,8 +219,8 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
 
     const handleResize = () => {
       if (!container) return;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+      const width = Math.max(1, container.clientWidth);
+      const height = Math.max(1, container.clientHeight);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -229,13 +231,23 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
 
     let animationFrameId = 0;
     let disposed = false;
+    let contextLost = false;
     const clock = new THREE.Clock();
 
+    const scheduleNext = () => {
+      if (disposed || contextLost || document.hidden || pausedRef.current) return;
+      if (isSoftwareGl) {
+        animationFrameId = window.setTimeout(animate, 80);
+      } else {
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
+
     const animate = () => {
-      if (disposed) return;
+      if (disposed || contextLost || document.hidden || pausedRef.current) return;
       const elapsedTime = clock.getElapsedTime();
 
-      if (!reducedMotion) {
+      if (!reducedMotionRef.current) {
         currentTiltX += (targetTiltX - currentTiltX) * 0.035;
         currentTiltY += (targetTiltY - currentTiltY) * 0.035;
         worldGroup.rotation.y = currentTiltX;
@@ -254,20 +266,51 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
       }
 
       renderer.render(scene, camera);
+      scheduleNext();
+    };
 
-      if (isSoftwareGl) {
-        animationFrameId = window.setTimeout(animate, 80);
-      } else {
-        animationFrameId = requestAnimationFrame(animate);
+    kickAnimateRef.current = () => {
+      if (!disposed && !contextLost && !document.hidden && !pausedRef.current) {
+        cancelAnimationFrame(animationFrameId);
+        clearTimeout(animationFrameId);
+        animate();
       }
     };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden && !disposed && !contextLost && !pausedRef.current) {
+        cancelAnimationFrame(animationFrameId);
+        clearTimeout(animationFrameId);
+        animate();
+      }
+    };
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(animationFrameId);
+      clearTimeout(animationFrameId);
+    };
+
+    const handleContextRestored = () => {
+      contextLost = false;
+      animate();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
     animate();
 
     return () => {
       disposed = true;
+      kickAnimateRef.current = null;
       cancelAnimationFrame(animationFrameId);
       clearTimeout(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       window.removeEventListener('mousemove', handlePointerMove);
       window.removeEventListener('touchmove', handlePointerMove);
       resizeObserver.disconnect();
@@ -280,7 +323,7 @@ export const ThreeBackground: React.FC<ThreeBackgroundProps> = ({
         renderer.domElement.parentNode.removeChild(renderer.domElement);
       }
     };
-  }, [reducedMotion, intensity, interactive]);
+  }, []);
 
   return (
     <div

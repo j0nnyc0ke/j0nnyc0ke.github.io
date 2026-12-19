@@ -53,6 +53,13 @@ import {
   ProtocolTransitionHUD,
   ProtocolTransitionPhase,
 } from './components/ProtocolTransitionHUD';
+import { SeasonalAtmosphere } from './components/SeasonalAtmosphere';
+import {
+  resolveActiveSeason,
+  readSeasonalPreference,
+  writeSeasonalPreference,
+  prefersSystemReducedMotion,
+} from './utils/seasonalTheme';
 
 export default function App() {
   // Navigation View: '3d' | '2d' | 'portfolio' | 'cv'
@@ -109,13 +116,25 @@ export default function App() {
   // All content must be locked and inaccessible until games are played
   const [unlockedProjects, setUnlockedProjects] = useState<string[]>([]);
 
-  // Accessibility & gameplay settings
-  const [settings, setSettings] = useState<AccessibilitySettings>({
+  // Accessibility & gameplay settings (honors OS prefers-reduced-motion on load)
+  const [settings, setSettings] = useState<AccessibilitySettings>(() => ({
     highContrast: false,
-    reducedMotion: false,
+    reducedMotion: prefersSystemReducedMotion(),
     soundEnabled: true,
     autoFire: false,
-  });
+  }));
+
+  // Date-scheduled seasonal atmosphere (Dec 1–30 Winter, Dec 31–Jan 7 New Year, otherwise off)
+  const [activeSeason] = useState(() => resolveActiveSeason());
+  const [seasonalEnabled, setSeasonalEnabled] = useState<boolean>(() => readSeasonalPreference());
+
+  const handleToggleSeasonal = () => {
+    setSeasonalEnabled(prev => {
+      const next = !prev;
+      writeSeasonalPreference(next);
+      return next;
+    });
+  };
 
   // Modals
   const [showLeaderboard, setShowLeaderboard] = useState(false);
@@ -414,6 +433,11 @@ export default function App() {
           onPortalEnter={handleUnlockEntryAudio}
           onSkipToPortfolio={transitionPhase !== 'browsing' ? handleBowOutToPortfolio : undefined}
           reducedMotion={settings.reducedMotion}
+          activeSeasonId={activeSeason.id}
+          seasonLabel={activeSeason.shortLabel}
+          seasonWindowLabel={activeSeason.windowLabel}
+          seasonalEnabled={seasonalEnabled}
+          onToggleSeasonal={handleToggleSeasonal}
         />
       ) : (
         <div
@@ -730,6 +754,17 @@ export default function App() {
               className="accent-[#ff4d00]"
             />
           </label>
+          {activeSeason.id !== 'none' && (
+            <label className="flex items-center justify-between cursor-pointer text-zinc-300 pt-2 border-t border-white/10">
+              <span>{activeSeason.label} ({activeSeason.windowLabel})</span>
+              <input
+                type="checkbox"
+                checked={seasonalEnabled}
+                onChange={handleToggleSeasonal}
+                className="accent-[#ff4d00]"
+              />
+            </label>
+          )}
         </div>
       )}
 
@@ -1393,7 +1428,19 @@ export default function App() {
 
         <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500 font-mono">
           <span>© {new Date().getFullYear()} Jonathan Coke · jonnycoke.com</span>
-          <span>Three.js Generative Systems &amp; Interactive Portfolio</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {activeSeason.id !== 'none' && (
+              <button
+                type="button"
+                onClick={handleToggleSeasonal}
+                aria-pressed={seasonalEnabled}
+                className="text-zinc-400 hover:text-[#ff4d00] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff4d00] whitespace-nowrap"
+              >
+                {activeSeason.shortLabel}: {seasonalEnabled ? 'On' : 'Off'}
+              </button>
+            )}
+            <span>Three.js Generative Systems &amp; Interactive Portfolio</span>
+          </div>
         </div>
       </footer>
 
@@ -1524,6 +1571,19 @@ export default function App() {
       )}
         </div>
       )}
+
+      {/* Date-Scheduled Seasonal Ambient Layer (Dec 1–30 Winter · Dec 31–Jan 7 New Year) */}
+      <SeasonalAtmosphere
+        season={activeSeason.id}
+        enabled={seasonalEnabled}
+        theme={entrySiteMode === 'luxury_cv' ? 'light' : 'dark'}
+        reducedMotion={settings.reducedMotion}
+        paused={
+          transitionPhase === 'static_burst' ||
+          (entrySiteMode === 'jigsaw_arcade' &&
+            (currentView === '2d' || showGatekeeperModal || showLeaderboard || !gatekeeperDismissed))
+        }
+      />
 
       {/* Persistent CRT Static Burst Transition Overlay (continuous across light-to-Jigsaw swap) */}
       <ProtocolTransitionHUD

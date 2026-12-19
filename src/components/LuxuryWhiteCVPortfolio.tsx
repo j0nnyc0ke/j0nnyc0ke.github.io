@@ -16,6 +16,7 @@ import {
   Phone,
   Play,
   QrCode,
+  Snowflake,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -28,6 +29,11 @@ interface LuxuryWhiteCVPortfolioProps {
   onPortalEnter?: () => void;
   onSkipToPortfolio?: (projectId?: string) => void;
   reducedMotion?: boolean;
+  activeSeasonId?: 'winter' | 'new_year' | 'none';
+  seasonLabel?: string;
+  seasonWindowLabel?: string;
+  seasonalEnabled?: boolean;
+  onToggleSeasonal?: () => void;
 }
 
 interface GalleryMediaSlide {
@@ -638,6 +644,11 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   onPortalEnter,
   onSkipToPortfolio,
   reducedMotion = false,
+  activeSeasonId = 'none',
+  seasonLabel = 'Seasonal',
+  seasonWindowLabel = '',
+  seasonalEnabled = true,
+  onToggleSeasonal,
 }) => {
   const [inspectedStudyIds, setInspectedStudyIds] = useState<Record<string, boolean>>({});
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
@@ -1997,6 +2008,25 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             >
               jonnycoke.com
             </a>
+            {activeSeasonId && activeSeasonId !== 'none' && onToggleSeasonal && (
+              <button
+                type="button"
+                data-skip-trap="true"
+                onClick={onToggleSeasonal}
+                aria-pressed={seasonalEnabled}
+                title={seasonWindowLabel ? `Seasonal theme active ${seasonWindowLabel}` : 'Toggle seasonal atmosphere'}
+                className="text-[#52525b] hover:text-[#ff4d00] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#ff4d00]"
+              >
+                {activeSeasonId === 'winter' ? (
+                  <Snowflake className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {seasonLabel || 'Seasonal'}: {seasonalEnabled ? 'On' : 'Off'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </footer>

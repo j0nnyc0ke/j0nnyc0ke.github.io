@@ -408,29 +408,28 @@ const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
 const EXPERIENCE_ROLES: ExperienceRole[] = [
   {
     id: 'role-heart-neuro',
-    title: 'Lead Digital Product Designer & Developer',
+    title: 'Founder & Lead Product Designer',
     organisation: 'Heart Neuro (heartneuro.love)',
     period: 'Jun 2026 – Present',
     location: 'London & Remote',
     group: 'leadership',
     bullets: [
-      'Leading end-to-end design and architecture of Heart Neuro, a dedicated neurodivergent dating platform facilitating unmasked long-term connections.',
-      'Architected 8-vector compatibility matching across sensory tolerances, neuro-type (Autistic, ADHD, AuDHD, Dyspraxic, HSP), communication styles, and core values.',
-      'Engineered low-anxiety dating safeguards including 60-minute pre-agreed date timers, parallel-play meetup formats, and low-sensory venue guides.',
-      'Crafted WCAG 2.1 AA/AAA sensory-friendly UI/UX with calm contrast ratios and predictable typographic hierarchy.',
+      'Conducted neurodivergent user research and usability testing to replace high-fatigue swipe mechanics with calm, predictable dating workflows.',
+      'Built a scalable Figma design system, wireframes, and interactive prototypes meeting WCAG 2.1 AA contrast, typography, and reduced-motion standards.',
+      'Designed an 8-factor compatibility model (sensory thresholds, neuro-type, lifestyle, entertainment, music, dietary needs, culture, and core values) alongside 60-minute date timers and low-pressure meetup formats.',
     ],
   },
   {
     id: 'role-freelance-senior',
-    title: 'Freelance Senior Designer & Creative Consultant',
+    title: 'Freelance Senior Graphic & Digital Designer',
     organisation: 'Commercial Clients & Charities',
     period: 'Mar 2024 – May 2026',
     location: 'London & Remote',
     group: 'leadership',
     bullets: [
-      'Delivered end-to-end brand identity systems, multi-channel digital campaigns, and motion collateral across commercial and non-profit sectors.',
-      'Increased client campaign engagement by up to 45% and grew social audiences by up to 32% through consistent motion storytelling.',
-      'Engineered WCAG 2.1 AA compliant websites, accessible publications, and senior creative direction.',
+      'Created brand identity systems, design guidelines, wireframes, and prototypes for commercial and charity websites aligned to WCAG 2.1 AA standards.',
+      'Managed senior stakeholders from initial creative brief through production sign-off across print, web, and social channels.',
+      'Lifted client campaign engagement by up to 45% and grew social channels by up to 32% using motion graphics and targeted multi-channel assets.',
     ],
   },
   {
@@ -441,9 +440,10 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'Marlborough House, London',
     group: 'global_civic',
     bullets: [
-      'Coordinated digital visual communications for summits attended by members of the Royal Family and Commonwealth High Commissioners.',
-      'Collaborated on the global "Commonwealth Says No MORE" human rights campaign and authored the Blue Charter newsletters.',
-      'Achieved 45% open rates on responsive HTML email campaigns while mentoring junior team members in vector artworking and accessibility.',
+      'Produced digital assets and event collateral for international summits attended by members of the Royal Family and Commonwealth High Commissioners.',
+      'Supported global communications for the "Commonwealth Says No MORE" campaign and built responsive HTML Blue Charter newsletters reaching 45% open rates.',
+      'Edited and captioned accessible video and photography for web, broadcast, and social media while applying institutional WCAG and SEO standards.',
+      'Mentored junior colleagues in vector artworking, typography, and clean digital asset preparation.',
     ],
   },
   {
@@ -454,9 +454,9 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'St Albans, Hertfordshire',
     group: 'editorial_brand',
     bullets: [
-      'Managed creative elements and digital marketing execution for globally licensed brands DeWalt and Stanley workwear.',
-      'Produced retail Point-of-Sale displays, 3D animated promotional launch videos, HTML emails, and branded labels.',
-      'Pre-flighted production artwork, retouched product photography, and converted bitmap assets to clean vectors.',
+      'Delivered retail Point-of-Sale (POS) displays, packaging labels, HTML emails, and animated promo videos for DeWalt and Stanley licensed workwear.',
+      'Worked alongside 3D designers and commercial stakeholders to storyboard and produce product motion campaigns.',
+      'Retouched commercial product photography, converted raster artwork to clean print vectors, and pre-flighted retail packaging files.',
     ],
   },
   {
@@ -480,7 +480,7 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'Watford, Hertfordshire',
     group: 'editorial_brand',
     bullets: [
-      'Designed responsive HTML email campaigns, commercial product labels, and motion graphics for automotive tech accessories.',
+      'Designed responsive HTML email campaigns, retail packaging labels, and animated GIFs/motion graphics for automotive tech accessories.',
     ],
   },
   {
@@ -491,20 +491,19 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'London Borough of Brent',
     group: 'global_civic',
     bullets: [
-      'Designed Mayor of Brent ceremonial collateral, Library Services leaflets, and public health campaigns (Shisha: The Facts).',
-      'Created multi-page editorial spreads for Your Brent Magazine, large-format exhibition banners, and civic infographics.',
+      'Designed civic publications including Library Services leaflets, Mayor of Brent ceremonial materials, Brent Magazine spreads, infographics, and public health campaigns (Shisha: The Facts).',
     ],
   },
   {
     id: 'role-motorsport',
-    title: 'Marketing Designer (Subscriptions Department)',
+    title: 'Marketing Graphic Designer',
     organisation: 'Motorsport Network',
     period: 'May 2019 – Nov 2019',
     location: 'Richmond upon Thames, London',
     group: 'editorial_brand',
     bullets: [
-      'Produced digital subscription banners and print acquisition collateral within the Subscriptions Department.',
-      'Collaborated with internal creative and acquisition teams to support campaign rollouts.',
+      'Created digital adverts (MPUs, banners, social assets), motion graphics, and print subscription campaigns across international motorsport titles.',
+      'Ran A/B creative and usability testing on adverts and landing pages to improve click-through rates (CTR) and paid subscriptions.',
     ],
   },
   {
@@ -515,10 +514,9 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'St Albans, Hertfordshire',
     group: 'editorial_brand',
     bullets: [
-      'Pioneered the UK membership & trade union sector’s first-ever Augmented Reality (AR) enabled magazine in 2018/19.',
-      'PPA Awards Finalist for Cover of the Year (2017, Geoscientist) and Membership Magazine of the Year (2016, Scope).',
-      'Art-directed Geoscientist magazine for the Geological Society of London across 28+ monthly issues (May 2015 – Dec 2017).',
-      'Founded and grew social channels to 15,000+ followers while establishing brand templates and pre-press QA.',
+      'Led layout, design systems, and pre-press production across trade union and membership magazines, including Geoscientist for the Geological Society of London.',
+      'Developed the sector’s first Augmented Reality (AR) enabled membership magazine in 2018/19 and earned two PPA Awards Finalist nominations (2016 & 2017).',
+      'Launched and grew the company’s Instagram and social channels to 15,000+ followers while mentoring junior design staff.',
     ],
   },
   {
@@ -529,9 +527,20 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'London',
     group: 'editorial_brand',
     bullets: [
-      'Redesigned corporate travel websites, responsive HTML emails, national press adverts, and luxury holiday brochures.',
+      'Wireframed and reskinned corporate travel websites, built responsive HTML emails, and designed national press adverts and luxury brochures.',
     ],
   },
+];
+
+const EARLIER_CAREER = [
+  { period: '2013', org: 'Save the Children', role: 'Event Data Collection Leaflet Project' },
+  { period: '2010', org: 'Lastminute.com', role: 'Freelance Marketing Executive' },
+  { period: '2009 – 2010', org: 'F1 (UK) Ltd.', role: 'Graphic Designer' },
+  { period: '2008 – 2009', org: 'GS Partners', role: 'Graphic Designer' },
+  { period: '2005', org: 'Kellmat Printers Ltd', role: 'Graphic Designer' },
+  { period: '2001 – 2007', org: 'Authentic Real Music', role: 'Graphic Designer' },
+  { period: '1999 – 2001', org: 'Eurographic, Wembley', role: 'Graphic Designer' },
+  { period: '1998', org: 'Conrad Advertising', role: 'Graphic Designer' },
 ];
 
 const HEART_NEURO_VECTORS = [
@@ -578,12 +587,15 @@ const HEART_NEURO_VECTORS = [
 ];
 
 const KEY_ACHIEVEMENTS = [
-  'Leading product design & development of Heart Neuro (heartneuro.love) — AI neurodivergent platform pairing by sensory thresholds and core values.',
-  'Pioneered the UK membership & trade union sector’s first Augmented Reality (AR) enabled print publication (Century One / BDA, 2018/19).',
-  'Two-time PPA Awards Finalist: Cover of the Year (Business, 2017 · Geoscientist) and Membership Magazine of the Year (2016 · Scope).',
-  'Crafted digital visual assets for Commonwealth Secretariat summits attended by members of the Royal Family and High Commissioners.',
-  'Delivered responsive HTML email campaigns consistently achieving 45% open rates and scaled audiences to 15,000+ followers.',
-  'Spearheaded public-sector WCAG accessibility compliance for Transport for London’s On Route (Issue 25) and Metro commuter spreads.',
+  'Pioneered the UK membership publishing sector’s first Augmented Reality print integration at Century One Publishing, turning physical covers into scannable 3D motion experiences and earning two PPA Awards Finalist nominations.',
+  'Executed a targeted, reverse-engineered R&D sprint for AR print—sourcing accessible tools, establishing technical feasibility, and turning a challenging brief into a benchmark industry milestone in 2.5 weeks.',
+  'Designed and built Heart Neuro (heartneuro.love), a WCAG 2.1 AA sensory-safe neurodivergent dating platform replacing swipe mechanics with low-stimulation Figma design systems and an 8-factor compatibility model.',
+  'Lifted client campaign engagement by 45% and grew social channels by over 30% during freelance senior contracts, managing senior stakeholders across commercial and charity sectors.',
+  'Partnered with diplomatic and editorial leads at the Commonwealth Secretariat to deliver summit collateral, manage "Commonwealth Says No MORE" campaign assets, and build responsive HTML newsletters achieving 45% open rates.',
+  'Executed retail POS displays, packaging labels, and animated promo videos for licensed brands DeWalt and Stanley (Dragonfly Venture), working alongside 3D designers.',
+  'Led design and compilation of Transport for London’s On Route Issue 25 (WCAG 2.1 AA accessible PDF) alongside commuter travel pages for Metro reaching 1M+ daily readers.',
+  'Led editorial layout, design systems, and pre-press production across trade union and membership magazines at Century One Publishing.',
+  'Designed a groundbreaking AR event flyer for designer Romain Blaise, launching one of the first physical-to-digital AR deployments showcased across editorial social channels.',
 ];
 
 const RevealBlock: React.FC<{
@@ -869,8 +881,8 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           {/* Zone 3: Single Primary Action */}
           <div className="flex items-center shrink-0">
             <a
-              href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
-              download="JONNY_COKE_CV.pdf"
+              href={CREATOR_PROFILE.designedCvUrl}
+              download="Jonny_Coke_Curriculum_Vitae.pdf"
               onClick={() => {
                 ensureEntryAudio();
                 soundEngine.playClick();
@@ -907,7 +919,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             onClick={() => scrollToSection('cv-dossier')}
             className="py-1 px-1.5 whitespace-nowrap shrink-0 hover:text-[#ff4d00]"
           >
-            CV
+            CV &amp; Portfolio
           </button>
           <button
             type="button"
@@ -1597,6 +1609,15 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                         </a>
                         <span aria-hidden="true">·</span>
                         <a
+                          href={CREATOR_PROFILE.linkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[#0a0a0b] hover:text-[#ff4d00] transition-colors"
+                        >
+                          linkedin.com/in/jonnycoke
+                        </a>
+                        <span aria-hidden="true">·</span>
+                        <a
                           href="https://jonnycoke.com/"
                           target="_blank"
                           rel="noopener noreferrer"
@@ -1609,17 +1630,15 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   </div>
 
                   <p className="text-sm sm:text-base text-[#52525b] leading-relaxed max-w-3xl">
-                    Every role, metric, and archival citation maps 1:1 to Jonathan Coke’s official 4-page
-                    Curriculum Vitae—spanning Heart Neuro, the Commonwealth Secretariat, Transport for London,
-                    DeWalt &amp; Stanley, Motorsport Network, and Century One Publishing.
+                    {CREATOR_PROFILE.bio}
                   </p>
                 </div>
 
                 {/* Recruiter Action & Direct Contact Row */}
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <a
-                    href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
-                    download="JONNY_COKE_CV.pdf"
+                    href={CREATOR_PROFILE.designedCvUrl}
+                    download="Jonny_Coke_Curriculum_Vitae.pdf"
                     onClick={() => {
                       ensureEntryAudio();
                       soundEngine.playClick();
@@ -1628,6 +1647,19 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download 4-Page PDF CV</span>
+                  </a>
+
+                  <a
+                    href={CREATOR_PROFILE.plainTextCvUrl}
+                    download="Jonathan_Coke_Plain_Text_CV.pdf"
+                    onClick={() => {
+                      ensureEntryAudio();
+                      soundEngine.playClick();
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-black/15 bg-white hover:border-[#ff4d00] text-[#0a0a0b] hover:text-[#ff4d00] text-xs font-semibold transition-colors"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Plain-Text / ATS CV</span>
                   </a>
 
                   <a
@@ -1895,6 +1927,29 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   );
                 })}
               </div>
+
+              <div className="pt-8 border-t border-black/10 space-y-4">
+                <div className="text-xs font-mono font-semibold text-[#52525b]">
+                  Earlier Career &amp; Select Projects · 1998 – 2013
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-sm">
+                  {EARLIER_CAREER.map(item => (
+                    <div
+                      key={`${item.org}-${item.period}`}
+                      className="flex flex-wrap items-baseline justify-between gap-2 py-1.5 border-b border-black/[0.06]"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[#0a0a0b]">{item.org}</span>
+                        <span className="text-[#71717a] mx-1.5" aria-hidden="true">·</span>
+                        <span className="text-[#52525b]">{item.role}</span>
+                      </div>
+                      <span className="font-mono text-xs text-[#71717a] tabular-nums shrink-0">
+                        {item.period}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </RevealBlock>
         </section>
@@ -1932,7 +1987,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           </RevealBlock>
 
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-6 rounded-2xl border border-black/10 bg-white space-y-1.5">
                 <div className="text-sm font-bold text-[#0a0a0b]">BA (Hons) Graphic Design</div>
                 <div className="text-xs text-[#71717a] font-mono tabular-nums">
@@ -1945,6 +2000,12 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </div>
                 <div className="text-xs text-[#71717a] font-mono tabular-nums">
                   Camberwell College of Art (1996 – 1998)
+                </div>
+              </div>
+              <div className="p-6 rounded-2xl border border-black/10 bg-white space-y-1.5">
+                <div className="text-sm font-bold text-[#0a0a0b]">GNVQ Graphic Design</div>
+                <div className="text-xs text-[#71717a] font-mono tabular-nums">
+                  Uxbridge College (1995 – 1996)
                 </div>
               </div>
               <div className="p-6 rounded-2xl border border-[#ff4d00]/30 bg-gradient-to-br from-white to-[#fff4ee] space-y-1.5">
@@ -2055,13 +2116,21 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
 
           <div className="flex flex-wrap items-center gap-6">
             <a
-              href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
+              href={CREATOR_PROFILE.designedCvUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#0a0a0b] hover:text-[#ff4d00] font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Original CV PDF</span>
+              <span>4-Page CV PDF</span>
+            </a>
+            <a
+              href={CREATOR_PROFILE.plainTextCvUrl}
+              download="Jonathan_Coke_Plain_Text_CV.pdf"
+              className="text-[#0a0a0b] hover:text-[#ff4d00] font-semibold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Plain-Text CV</span>
             </a>
             <a
               href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
@@ -2070,6 +2139,14 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             >
               <Download className="w-3.5 h-3.5" />
               <span>Print Portfolio PDF (2026)</span>
+            </a>
+            <a
+              href={CREATOR_PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#0a0a0b] hover:text-[#ff4d00] font-semibold transition-colors"
+            >
+              LinkedIn
             </a>
             <a
               href="https://heartneuro.love"

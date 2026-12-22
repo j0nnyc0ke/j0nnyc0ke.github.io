@@ -151,13 +151,13 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
             <div>
               <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#ff4d00] mb-2 print:text-neutral-700">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Senior Graphic &amp; Digital Designer · Accessibility &amp; Motion Specialist
+                {CREATOR_PROFILE.title}
               </div>
               <h1 className="font-architectural-display text-3xl sm:text-4xl font-extrabold text-white print:text-black tracking-tight">
                 {CREATOR_PROFILE.name}
               </h1>
               <p className="text-sm sm:text-base text-zinc-300 print:text-neutral-700 font-medium mt-1">
-                25+ Years of Industry Leadership · Print, Digital &amp; Motion
+                25+ Years of Industry Leadership · Print, Digital, Motion &amp; Product UI/UX
               </p>
               <p className="text-xs sm:text-sm text-zinc-400 print:text-neutral-700 max-w-2xl mt-3 leading-relaxed">
                 {CREATOR_PROFILE.bio}
@@ -207,13 +207,22 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
               <span>jonnycoke.com</span>
             </a>
             <a
-              href={CREATOR_PROFILE.portfolioUrl}
+              href={CREATOR_PROFILE.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-zinc-300 print:text-neutral-800 hover:text-[#ff4d00] transition"
             >
-              <FileText className="w-4 h-4 text-[#ff4d00] print:text-neutral-600 shrink-0" />
-              <span>jonnycoke.com</span>
+              <ExternalLink className="w-4 h-4 text-[#ff4d00] print:text-neutral-600 shrink-0" />
+              <span>linkedin.com/in/jonnycoke</span>
+            </a>
+            <a
+              href="https://heartneuro.love"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-zinc-300 print:text-neutral-800 hover:text-[#ff4d00] transition"
+            >
+              <Sparkles className="w-4 h-4 text-[#ff4d00] print:text-neutral-600 shrink-0" />
+              <span>heartneuro.love</span>
             </a>
 
             {/* Embedded Live Scannable QR Code Card */}
@@ -286,13 +295,29 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
 
           <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
             <a
+              href={CREATOR_PROFILE.designedCvUrl}
+              download="Jonny_Coke_Curriculum_Vitae.pdf"
+              className="flex-1 sm:flex-none px-4 py-2 rounded-full bg-[#ff4d00] hover:bg-[#ff621f] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              4-Page CV PDF
+            </a>
+            <a
+              href={CREATOR_PROFILE.plainTextCvUrl}
+              download="Jonathan_Coke_Plain_Text_CV.pdf"
+              className="flex-1 sm:flex-none px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-white text-xs font-semibold border border-white/15 flex items-center justify-center gap-1.5 transition"
+            >
+              <FileText className="w-3.5 h-3.5 text-[#ff4d00]" />
+              Plain-Text / ATS CV
+            </a>
+            <a
               href="./portfolio/Jonny_Coke_Portfolio_2026.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 sm:flex-none px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-white text-xs font-semibold border border-white/15 flex items-center justify-center gap-1.5 transition"
             >
               <Eye className="w-3.5 h-3.5 text-[#ff4d00]" />
-              Print-Ready Portfolio PDF
+              Portfolio PDF
             </a>
             <button
               type="button"
@@ -300,7 +325,7 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
               className="flex-1 sm:flex-none px-4 py-2 rounded-full bg-white hover:bg-[#ff4d00] text-[#0a0a0b] hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              Download QR Code
+              QR Code
             </button>
           </div>
         </div>
@@ -362,26 +387,45 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
           </div>
 
           <div className="space-y-8">
+            {/* Role 0 - Heart Neuro */}
+            <div className="relative pl-6 border-l border-white/15 print:border-neutral-400 pb-2">
+              <div className="absolute -left-[6px] top-1 w-3 h-3 rounded-full bg-[#ff4d00] ring-4 ring-[#0c0c10] print:ring-white" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                <div>
+                  <span className="font-architectural-display text-sm sm:text-base font-bold text-white print:text-black">
+                    Founder &amp; Lead Product Designer
+                  </span>
+                  <span className="text-xs text-[#ff4d00] print:text-neutral-700 font-semibold sm:ml-2 block sm:inline">
+                    Heart Neuro (heartneuro.love) – London &amp; Remote
+                  </span>
+                </div>
+                <span className="text-xs font-mono text-zinc-400 print:text-neutral-600 tabular-nums">
+                  Jun 2026 – Present
+                </span>
+              </div>
+              <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed">
+                Conducted neurodivergent user research and usability testing to replace high-fatigue swipe mechanics with calm, predictable dating workflows. Built a scalable Figma design system, wireframes, and interactive prototypes meeting WCAG 2.1 AA contrast, typography, and reduced-motion standards. Designed an 8-factor compatibility model alongside 60-minute date timers and low-pressure meetup formats.
+              </p>
+            </div>
+
             {/* Role 1 */}
             <div className="relative pl-6 border-l border-white/15 print:border-neutral-400 pb-2">
               <div className="absolute -left-[6px] top-1 w-3 h-3 rounded-full bg-[#ff4d00] ring-4 ring-[#0c0c10] print:ring-white" />
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
                 <div>
                   <span className="font-architectural-display text-sm sm:text-base font-bold text-white print:text-black">
-                    Freelance Senior Designer &amp; Creative Consultant
+                    Freelance Senior Graphic &amp; Digital Designer
                   </span>
                   <span className="text-xs text-[#ff4d00] print:text-neutral-700 font-semibold sm:ml-2 block sm:inline">
-                    Various Commercial Clients &amp; Charities
+                    Commercial Clients &amp; Charities – London &amp; Remote
                   </span>
                 </div>
                 <span className="text-xs font-mono text-zinc-400 print:text-neutral-600 tabular-nums">
-                  Mar 2024 – Present
+                  Mar 2024 – May 2026
                 </span>
               </div>
               <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed">
-                Delivering end-to-end branding, digital campaigns, and multimedia content across diverse sectors.
-                Increased client engagement by up to 45% through targeted social media and campaign design.
-                Designed fully accessible websites, video content, and digital assets aligned with WCAG 2.2 standards.
+                Created brand identity systems, design guidelines, wireframes, and prototypes for commercial and charity websites aligned to WCAG 2.1 AA standards. Managed senior stakeholders from brief through sign-off across print, web, and social channels. Lifted client campaign engagement by up to 45% and grew social channels by up to 32% using motion graphics and targeted multi-channel assets.
               </p>
             </div>
 
@@ -555,7 +599,7 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
                 <div>
                   <span className="font-architectural-display text-sm sm:text-base font-bold text-white print:text-black">
-                    Marketing Designer (Subscriptions Department)
+                    Marketing Graphic Designer
                   </span>
                   <span className="text-xs text-[#ff4d00] print:text-neutral-700 font-semibold sm:ml-2 block sm:inline">
                     Motorsport Network – Richmond upon Thames
@@ -566,7 +610,7 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
                 </span>
               </div>
               <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed">
-                Produced digital and print subscription marketing collateral, animated display banners (MPUs), and campaign acquisition assets within the Subscriptions Department, collaborating across internal teams.
+                Created digital adverts (MPUs, banners, social assets), motion graphics, and print subscription campaigns across international motorsport titles. Ran A/B creative and usability testing on adverts and landing pages to improve click-through rates (CTR) and paid subscriptions.
               </p>
             </div>
 
@@ -656,8 +700,25 @@ export const CVDocument: React.FC<CVDocumentProps> = ({
                 </span>
               </div>
               <p className="text-xs text-zinc-300 print:text-neutral-800 leading-relaxed mb-3">
-                Editing and reskinning commercial travel websites, responsive HTML email campaigns, UK National Press advertisements, multi-page travel brochures, and vector typography.
+                Wireframed and reskinned corporate travel websites, built responsive HTML emails, and designed national press adverts and luxury brochures.
               </p>
+            </div>
+
+            {/* Earlier Career & Select Projects */}
+            <div className="pt-4 border-t border-white/10 print:border-neutral-300">
+              <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#ff4d00] print:text-neutral-700 mb-3">
+                Earlier Career &amp; Select Projects (1998 – 2013)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-xs text-zinc-300 print:text-neutral-800">
+                <div><strong>Save the Children</strong> (2013) · Event Data Collection Leaflet Project</div>
+                <div><strong>Lastminute.com</strong> (2010) · Freelance Marketing Executive</div>
+                <div><strong>F1 (UK) Ltd.</strong> (2009 – 2010) · Graphic Designer</div>
+                <div><strong>GS Partners</strong> (2008 – 2009) · Graphic Designer</div>
+                <div><strong>Kellmat Printers Ltd</strong> (2005) · Graphic Designer</div>
+                <div><strong>Authentic Real Music</strong> (2001 – 2007) · Graphic Designer</div>
+                <div><strong>Eurographic, Wembley</strong> (1999 – 2001) · Graphic Designer</div>
+                <div><strong>Conrad Advertising</strong> (1998) · Graphic Designer</div>
+              </div>
             </div>
           </div>
         </div>

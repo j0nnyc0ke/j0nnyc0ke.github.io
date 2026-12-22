@@ -425,6 +425,9 @@ export interface CreatorProfile {
   email: string;
   websiteUrl: string;
   portfolioUrl: string;
+  linkedinUrl: string;
+  designedCvUrl: string;
+  plainTextCvUrl: string;
   bio: string;
   yearsExperience: string;
   education: {
@@ -442,14 +445,17 @@ export interface CreatorProfile {
 export const CREATOR_PROFILE: CreatorProfile = {
   name: 'Jonny Coke',
   preferredName: 'Jonny Coke',
-  title: 'Senior Graphic & Digital Designer | Accessibility & Motion Specialist',
+  title: 'Senior Graphic & Digital Designer | Accessibility, Motion & Product UI/UX',
   location: 'Wembley, London, UK',
-  phone: '07886 00 64 69',
+  phone: '07886 006469',
   email: 'info@jonnycoke.com',
   websiteUrl: 'https://jonnycoke.com/',
   portfolioUrl: 'https://jonnycoke.com/',
+  linkedinUrl: 'https://linkedin.com/in/jonnycoke',
+  designedCvUrl: './assets/aistudio/Jonny_Coke_Curriculum_Vitae_423ecfcf.pdf',
+  plainTextCvUrl: './assets/aistudio/Jonathan_Coke_Plain_Text_CV_5e9eea57.pdf',
   yearsExperience: '25+ Years',
-  bio: 'Senior Graphic & Digital Designer with 25+ years of experience delivering high-impact creative solutions across print, digital, and motion platforms. Specialises in accessible design (WCAG 2.2 AAA compliant), motion graphics, and integrated digital campaigns. Combines strong creative direction with rigorous technical craft to deliver end-to-end projects aligned with commercial and human-centred objectives.',
+  bio: 'Senior Graphic and Digital Designer with 25+ years of commercial experience across print, editorial, digital campaigns, motion graphics, and accessible product UI/UX. AI-enabled technical lead specializing in rapid prototyping, cross-disciplinary synthesis, and reverse-engineered technical pipelines. Proven track record driving measurable engagement and audience growth across Transport for London, the Commonwealth Secretariat, and licensed retail brands.',
   education: [
     {
       degree: 'BA (Hons) Graphic Design',
@@ -476,45 +482,54 @@ export const CREATOR_PROFILE: CreatorProfile = {
   ],
   skills: [
     {
-      category: 'Design & Visual Systems',
+      category: 'Product UX & Systems',
       items: [
-        'Brand Identity & Systems',
-        'Typography & Proportional Grids',
-        'Editorial Art Direction & Publication',
-        'Vector Artworking & Image Retouching',
-        'Accessible Color Palettes (WCAG AAA)',
+        'Design Systems',
+        'Wireframing',
+        'Prototyping',
+        'User Research',
+        'Usability Testing',
+        'Stakeholder Management',
+        'Information Architecture',
       ],
     },
     {
-      category: 'Motion & Spatial Engineering',
+      category: 'Accessibility & Motion',
       items: [
-        'Motion Graphics & Animation (After Effects)',
-        '3D Spatial Design & Augmented Reality (AR)',
-        'Vestibular-Safe Spring Dynamics (SC 2.3.3)',
-        'Three.js & WebGL Interactive Experiences',
-        'Video Editing & Motion Subtitling',
+        'WCAG 2.1 AA Compliance',
+        'Accessible PDFs',
+        'Inclusive Typography',
+        'Motion Graphics',
+        'After Effects',
+        'Video Editing & Captions',
+        'AR Print',
+        'Animated GIFs',
       ],
     },
     {
-      category: 'Accessibility & Digital Experience',
+      category: 'Brand, Editorial & Marketing',
       items: [
-        'WCAG 2.1 & 2.2 AA / AAA Compliance',
-        'Screen Reader Document Architecture (Accessible PDFs)',
-        'Cognitive & Sensory UI/UX Architecture',
-        'HTML Emails & Responsive Web Layouts',
-        'Data-Driven Design & Conversion Optimization',
+        'Brand Identity Systems',
+        'Editorial Layout',
+        'HTML Email Development',
+        'A/B Testing & CTR Optimization',
+        'Retail Packaging & POS Displays',
+        'Pre-Press & Retouching',
+        'SEO Fundamentals',
+        'Social Media Growth',
       ],
     },
     {
       category: 'Software & Tools',
       items: [
-        'Adobe InDesign',
-        'Adobe Photoshop',
-        'Adobe Illustrator',
-        'Adobe After Effects',
-        'Adobe Premiere Pro',
         'Figma',
-        'Three.js & WebGL',
+        'InDesign',
+        'Photoshop',
+        'Illustrator',
+        'After Effects',
+        'Premiere Pro',
+        'Acrobat Pro (Accessibility)',
+        'HTML5 & CSS3',
       ],
     },
   ],

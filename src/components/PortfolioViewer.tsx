@@ -81,6 +81,7 @@ export const PortfolioViewer: React.FC<Props> = ({
   );
   const [showMasterPdfModal, setShowMasterPdfModal] = useState<boolean>(false);
   const [currentPdfPage, setCurrentPdfPage] = useState<number>(1);
+  const [showUxRationale, setShowUxRationale] = useState<boolean>(false);
 
   // Sensory calibration simulator state (for HeartNeuro)
   const [sensoryMode, setSensoryMode] = useState<'soft' | 'calm' | 'standard'>('soft');
@@ -1234,6 +1235,62 @@ export const PortfolioViewer: React.FC<Props> = ({
             </motion.div>
           </AnimatePresence>
         </div>
+      </div>
+
+      {/* Collapsible UX Rationale: Deliberate Friction as Architecture */}
+      <div className="mt-8 rounded-2xl bg-[#0c0c10]/90 border border-white/10 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowUxRationale(prev => !prev)}
+          aria-expanded={showUxRationale}
+          className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div className="min-w-0">
+            <span className="block font-mono text-[11px] font-semibold text-[#ff4d00]">
+              UX Architecture Note
+            </span>
+            <span className="block font-architectural-display text-sm sm:text-base font-bold text-white mt-0.5">
+              Why this portfolio uses deliberate friction before granting access
+            </span>
+          </div>
+          <span className="font-mono text-xs text-zinc-400 whitespace-nowrap shrink-0">
+            {showUxRationale ? 'Hide' : 'Read'}
+          </span>
+        </button>
+
+        {showUxRationale && (
+          <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-white/10 space-y-5">
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-3xl">
+              Most portfolios default to zero-friction passive scrolling. This journey uses calibrated friction as a strategic UX feature—structuring user intent before the archive opens rather than rewarding autopilot skimming.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-white/10">
+              <div className="md:pr-6 space-y-1.5">
+                <div className="font-mono text-[11px] font-semibold text-[#ff4d00]">
+                  01 · Pattern of Three
+                </div>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Visitors choose between a fast two-click entry for time-pressed reviewers and a three-step gamified funnel (orientation, challenge, clearance) for deeper exploration.
+                </p>
+              </div>
+              <div className="md:px-6 space-y-1.5">
+                <div className="font-mono text-[11px] font-semibold text-[#ff4d00]">
+                  02 · Intentional Filters
+                </div>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  The graphic design tests and four-second skip thresholds are deliberate pacing gates—not technical bugs. They break reflex clicking and invite serious visitors to engage consciously.
+                </p>
+              </div>
+              <div className="md:pl-6 space-y-1.5">
+                <div className="font-mono text-[11px] font-semibold text-[#ff4d00]">
+                  03 · Structured Intent
+                </div>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Whether skipping straight in or completing every step, each visitor makes an explicit decision—arriving inside the case studies with focused context and intent.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Embedded In-App Preview Modal */}

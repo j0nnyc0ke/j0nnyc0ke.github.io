@@ -1956,6 +1956,85 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             </div>
           </RevealBlock>
         </section>
+
+        {/* SECTION 6: UX ARCHITECTURE — DELIBERATE FRICTION AS STRATEGY */}
+        <section
+          id="cv-ux-rationale"
+          data-skip-trap="true"
+          className="border-t border-black/10 bg-white/70"
+        >
+          <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 space-y-10">
+            <RevealBlock reducedMotion={reducedMotion}>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                <div className="lg:col-span-7 space-y-2">
+                  <p className="text-xs font-mono font-semibold text-[#ff4d00]">
+                    05 / Interaction Strategy &amp; Entry Architecture
+                  </p>
+                  <h2
+                    style={{ textWrap: 'balance' }}
+                    className="font-architectural-display text-3xl sm:text-4xl font-extrabold text-[#0a0a0b] tracking-tight"
+                  >
+                    Deliberate Friction as Architecture
+                  </h2>
+                </div>
+                <p className="lg:col-span-5 text-sm text-[#52525b] leading-relaxed">
+                  Rather than treating portfolio access as a passive default, this site uses deliberate friction to qualify attention and structure user intent before the full archive opens.
+                </p>
+              </div>
+            </RevealBlock>
+
+            <RevealBlock reducedMotion={reducedMotion}>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 border-t border-b border-black/10 py-8 md:divide-x md:divide-black/10">
+                <div className="md:pr-8 space-y-2.5">
+                  <div className="font-mono text-xs font-semibold text-[#ff4d00] tabular-nums">
+                    01 · Fast Two-Click Entry
+                  </div>
+                  <h3 className="text-base font-bold text-[#0a0a0b]">
+                    Executive Bypass Without Dead Ends
+                  </h3>
+                  <p className="text-sm text-[#52525b] leading-relaxed">
+                    Part of the intentional pattern of three: time-pressed hiring managers and creative directors can step straight past the interactive sequence in two deliberate clicks. Friction is offered as an opt-in lens, never a barrier to evaluation.
+                  </p>
+                </div>
+
+                <div className="md:px-8 space-y-2.5">
+                  <div className="font-mono text-xs font-semibold text-[#ff4d00] tabular-nums">
+                    02 · Three-Step Gamified Funnel
+                  </div>
+                  <h3 className="text-base font-bold text-[#0a0a0b]">
+                    Orientation, Challenge &amp; Clearance
+                  </h3>
+                  <p className="text-sm text-[#52525b] leading-relaxed">
+                    Visitors who stay inside the experience progress through three purposeful stages—turning passive scrolling into active evaluation. By the time the case studies open, portfolio access is a conscious choice rather than an accidental click.
+                  </p>
+                </div>
+
+                <div className="md:pl-8 space-y-2.5">
+                  <div className="font-mono text-xs font-semibold text-[#ff4d00] tabular-nums">
+                    03 · Paced Filters &amp; Design Tests
+                  </div>
+                  <h3 className="text-base font-bold text-[#0a0a0b]">
+                    Intentional Gates, Not Technical Bugs
+                  </h3>
+                  <p className="text-sm text-[#52525b] leading-relaxed">
+                    The graphic design tests and four-second skip thresholds are calibrated behavioral filters. They interrupt reflex skimming, demonstrate applied design craft inside the navigation itself, and engage visitors who care about how visual systems work.
+                  </p>
+                </div>
+              </div>
+            </RevealBlock>
+
+            <RevealBlock reducedMotion={reducedMotion}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#52525b]">
+                <span className="leading-relaxed">
+                  Outcome: navigation serves as the portfolio&apos;s first case study—filtering casual skimmers while delivering focused readers into the archive with clear intent.
+                </span>
+                <span className="font-mono text-[#71717a] shrink-0">
+                  Pattern of Three · Opt-In Depth
+                </span>
+              </div>
+            </RevealBlock>
+          </div>
+        </section>
       </main>
 
       {/* QUIET ARCHITECTURAL FOOTER */}
